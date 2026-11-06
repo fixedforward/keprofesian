@@ -1,0 +1,27 @@
+## .NET
+bin/
+obj/
+*.user
+*.suo
+.vs/
+.idea/
+*.DotSettings.user
+TestResults/
+*.log
+*.swp
+.DS_Store
+
+## Node
+node_modules/
+dist/
+npm-debug.log*
+.vite/
+
+## App data (never commit real member data)
+*.xlsx
+*.db
+*.db-shm
+*.db-wal
+
+## Built React app, written by the web build
+src/ProfesiJemaat.Api/wwwroot/
