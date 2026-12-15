@@ -1,14 +1,42 @@
 using Microsoft.EntityFrameworkCore;
 using ProfesiJemaat.Api.Data;
+using ProfesiJemaat.Api.MasterList;
 
-namespace ProfesiJemaat.Api.MasterList;
+namespace ProfesiJemaat.Api.UseCases.MasterList;
 
-public sealed class MasterListImporter(AppDbContext db)
+public sealed class ImportMasterListUseCase(AppDbContext db)
 {
-    public async Task<MasterListImportResult> ImportAsync(
+    public async Task<MasterListImportResult> ExecuteAsync(
+        Stream file,
+        string fileName,
+        CancellationToken cancellationToken)
+    {
+        MasterListParseResult parsed;
+        try
+        {
+            parsed = MasterListParser.Parse(file);
+        }
+        catch (MasterListFormatException exception)
+        {
+            throw new UseCaseException(UseCaseErrorKind.InvalidInput, "invalid_master_list", exception.Message);
+        }
+
+        // An import deactivates every member missing from the file, so an empty file would deactivate everyone.
+        if (parsed.Rows.Count == 0)
+        {
+            throw new UseCaseException(
+                UseCaseErrorKind.InvalidInput,
+                "invalid_master_list",
+                "The file has no valid member rows.");
+        }
+
+        return await ImportAsync(parsed, fileName, cancellationToken);
+    }
+
+    private async Task<MasterListImportResult> ImportAsync(
         MasterListParseResult parsed,
         string fileName,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken)
     {
         var strategy = db.Database.CreateExecutionStrategy();
         return await strategy.ExecuteAsync(async () =>

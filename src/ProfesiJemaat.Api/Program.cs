@@ -3,12 +3,13 @@ using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using ProfesiJemaat.Api.Admin;
+using ProfesiJemaat.Api.Common;
 using ProfesiJemaat.Api.Data;
-using ProfesiJemaat.Api.MasterList;
+using ProfesiJemaat.Api.UseCases;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddControllers();
+builder.Services.AddControllers(options => options.Filters.Add<UseCaseExceptionFilter>());
 var connectionString = builder.Configuration.GetConnectionString("Default");
 if (string.IsNullOrWhiteSpace(connectionString))
 {
@@ -27,7 +28,7 @@ builder.Services.Configure<ForwardedHeadersOptions>(options =>
     options.KnownIPNetworks.Clear();
     options.KnownProxies.Clear();
 });
-builder.Services.AddScoped<MasterListImporter>();
+builder.Services.AddUseCases();
 builder.Services.AddAdminAuthentication();
 
 var app = builder.Build();
