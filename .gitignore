@@ -23,5 +23,8 @@ npm-debug.log*
 *.db-shm
 *.db-wal
 
+## Deploy settings with secrets (template: infra/settings.example.sh)
+infra/settings.sh
+
 ## Built React app, written by the web build
 src/ProfesiJemaat.Api/wwwroot/

@@ -1,14 +1,16 @@
+using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
 namespace ProfesiJemaat.Api.Data;
 
-public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
+public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options), IDataProtectionKeyContext
 {
     public DbSet<MasterMember> MasterMembers => Set<MasterMember>();
     public DbSet<Profile> Profiles => Set<Profile>();
     public DbSet<ProfileLink> ProfileLinks => Set<ProfileLink>();
     public DbSet<AdminUser> AdminUsers => Set<AdminUser>();
     public DbSet<MasterListImport> MasterListImports => Set<MasterListImport>();
+    public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

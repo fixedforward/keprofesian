@@ -10,50 +10,56 @@ public sealed class MasterListImporter(AppDbContext db)
         string fileName,
         CancellationToken cancellationToken = default)
     {
-        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
-        var now = DateTime.UtcNow;
-        var existing = await db.MasterMembers.ToDictionaryAsync(member => member.PhoneNormalized, cancellationToken);
-
-        var added = 0;
-        var updated = 0;
-        foreach (var row in parsed.Rows)
+        var strategy = db.Database.CreateExecutionStrategy();
+        return await strategy.ExecuteAsync(async () =>
         {
-            if (existing.TryGetValue(row.PhoneNormalized, out var member))
+            // A retry must not see entities tracked by a failed attempt.
+            db.ChangeTracker.Clear();
+            await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+            var now = DateTime.UtcNow;
+            var existing = await db.MasterMembers.ToDictionaryAsync(member => member.PhoneNormalized, cancellationToken);
+
+            var added = 0;
+            var updated = 0;
+            foreach (var row in parsed.Rows)
             {
-                updated++;
+                if (existing.TryGetValue(row.PhoneNormalized, out var member))
+                {
+                    updated++;
+                }
+                else
+                {
+                    member = new MasterMember { PhoneNormalized = row.PhoneNormalized };
+                    db.MasterMembers.Add(member);
+                    added++;
+                }
+
+                Apply(member, row, now);
             }
-            else
+
+            var phonesInFile = parsed.Rows.Select(row => row.PhoneNormalized).ToHashSet();
+            var deactivated = 0;
+            foreach (var member in existing.Values.Where(m => m.IsActive && !phonesInFile.Contains(m.PhoneNormalized)))
             {
-                member = new MasterMember { PhoneNormalized = row.PhoneNormalized };
-                db.MasterMembers.Add(member);
-                added++;
+                member.IsActive = false;
+                member.UpdatedAt = now;
+                deactivated++;
             }
 
-            Apply(member, row, now);
-        }
+            db.MasterListImports.Add(new MasterListImport
+            {
+                FileName = fileName,
+                ImportedAt = now,
+                Added = added,
+                Updated = updated,
+                Deactivated = deactivated,
+                ErrorCount = parsed.Errors.Count,
+            });
 
-        var phonesInFile = parsed.Rows.Select(row => row.PhoneNormalized).ToHashSet();
-        var deactivated = 0;
-        foreach (var member in existing.Values.Where(m => m.IsActive && !phonesInFile.Contains(m.PhoneNormalized)))
-        {
-            member.IsActive = false;
-            member.UpdatedAt = now;
-            deactivated++;
-        }
-
-        db.MasterListImports.Add(new MasterListImport
-        {
-            FileName = fileName,
-            ImportedAt = now,
-            Added = added,
-            Updated = updated,
-            Deactivated = deactivated,
-            ErrorCount = parsed.Errors.Count,
+            await db.SaveChangesAsync(cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
+            return new MasterListImportResult(added, updated, deactivated, parsed.Errors);
         });
-
-        await db.SaveChangesAsync(cancellationToken);
-        await transaction.CommitAsync(cancellationToken);
-        return new MasterListImportResult(added, updated, deactivated, parsed.Errors);
     }
 
     private static void Apply(MasterMember member, MasterListRow row, DateTime now)

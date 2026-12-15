@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
+using Microsoft.EntityFrameworkCore;
 using ProfesiJemaat.Api.Admin;
 using ProfesiJemaat.Api.IntegrationTests.Infrastructure;
 
@@ -50,5 +51,31 @@ public class AdminAuthEndpointTests : IntegrationTest
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var json = await response.Content.ReadFromJsonAsync<JsonElement>();
         Assert.Equal(AppFactory.AdminEmail, json.GetProperty("email").GetString());
+    }
+
+    [Fact]
+    public async Task Login_BehindHttpsProxy_SetsSecureCookie()
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Post, "/api/admin/login")
+        {
+            Content = JsonContent.Create(new LoginRequest(AppFactory.AdminEmail, AppFactory.AdminPassword)),
+        };
+        request.Headers.Add("X-Forwarded-Proto", "https");
+
+        var response = await Client.SendAsync(request);
+
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        var cookie = Assert.Single(response.Headers.GetValues("Set-Cookie"));
+        Assert.Contains("secure", cookie, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public async Task Login_StoresDataProtectionKeyInDatabase()
+    {
+        await Factory.LoginAsAdminAsync(Client);
+
+        var keyCount = await Factory.QueryAsync(db => db.DataProtectionKeys.CountAsync());
+
+        Assert.True(keyCount > 0);
     }
 }

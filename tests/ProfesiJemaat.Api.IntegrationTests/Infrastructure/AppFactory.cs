@@ -2,13 +2,11 @@ using System.Net;
 using System.Net.Http.Json;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
-using Microsoft.AspNetCore.TestHost;
-using Microsoft.Data.Sqlite;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.DependencyInjection.Extensions;
+using Npgsql;
 using ProfesiJemaat.Api.Admin;
 using ProfesiJemaat.Api.Data;
+using Testcontainers.PostgreSql;
 
 namespace ProfesiJemaat.Api.IntegrationTests.Infrastructure;
 
@@ -17,11 +15,20 @@ public sealed class AppFactory : WebApplicationFactory<Program>
     public const string AdminEmail = "admin@test.local";
     public const string AdminPassword = "Test-Only-Admin-Pw-1";
 
-    private readonly SqliteConnection _connection = new("DataSource=:memory:");
+    private static readonly PostgreSqlContainer Container = new PostgreSqlBuilder("postgres:17-alpine").Build();
+    private static readonly SemaphoreSlim ContainerLock = new(1, 1);
+    private static bool _containerStarted;
+
+    private readonly string _connectionString;
 
     public AppFactory()
     {
-        _connection.Open();
+        EnsureContainerStartedAsync().GetAwaiter().GetResult();
+        var databaseName = $"test_{Guid.NewGuid():N}";
+        _connectionString = new NpgsqlConnectionStringBuilder(Container.GetConnectionString())
+        {
+            Database = databaseName,
+        }.ConnectionString;
     }
 
     public HttpClient CreateApiClient() =>
@@ -55,11 +62,24 @@ public sealed class AppFactory : WebApplicationFactory<Program>
         builder.UseEnvironment("Testing");
         builder.UseSetting("Admin:Email", AdminEmail);
         builder.UseSetting("Admin:Password", AdminPassword);
-        builder.ConfigureTestServices(services =>
+        builder.UseSetting("ConnectionStrings:Default", _connectionString);
+    }
+
+    private static async Task EnsureContainerStartedAsync()
+    {
+        await ContainerLock.WaitAsync();
+        try
         {
-            services.RemoveAll<DbContextOptions<AppDbContext>>();
-            services.AddDbContext<AppDbContext>(options => options.UseSqlite(_connection));
-        });
+            if (!_containerStarted)
+            {
+                await Container.StartAsync();
+                _containerStarted = true;
+            }
+        }
+        finally
+        {
+            ContainerLock.Release();
+        }
     }
 
     protected override void Dispose(bool disposing)
@@ -67,7 +87,7 @@ public sealed class AppFactory : WebApplicationFactory<Program>
         base.Dispose(disposing);
         if (disposing)
         {
-            _connection.Dispose();
+            NpgsqlConnection.ClearAllPools();
         }
     }
 }

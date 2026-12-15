@@ -1,0 +1,15 @@
+**/bin
+**/obj
+**/node_modules
+**/wwwroot
+*.db*
+*.xlsx
+.git
+.claude
+plans
+tests
+TestResults
+.github
+infra
+.vs
+.idea

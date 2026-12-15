@@ -1,0 +1,25 @@
+# Run it locally
+
+You need the .NET 10 SDK, Node 24 and Docker (e.g. Rancher Desktop).
+
+```bash
+dotnet tool restore
+npm --prefix web install
+docker compose up -d db
+```
+
+`docker compose up -d db` starts a local Postgres 17 on port 5432 (data in the `pgdata` volume).
+
+- **Option 1: one site** (the API serves the built React app):
+  ```bash
+  npm --prefix web run build
+  dotnet run --project src/ProfesiJemaat.Api --launch-profile http
+  ```
+  Open http://localhost:5077.
+- **Option 2: React hot reload**: run the API as above, and also run:
+  ```bash
+  npm --prefix web run dev
+  ```
+  Open http://localhost:5173. Vite sends `/api` calls on to port 5077.
+
+The database is created and migrated when the API starts. The dev connection string is in `appsettings.Development.json`.
