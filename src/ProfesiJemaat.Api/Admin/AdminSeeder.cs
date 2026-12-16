@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using ProfesiJemaat.Api.Data;
+using ProfesiJemaat.Core.Data;
 
 namespace ProfesiJemaat.Api.Admin;
 

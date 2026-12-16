@@ -2,9 +2,9 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
-using ProfesiJemaat.Api.Data;
+using ProfesiJemaat.Core.Data;
 using ProfesiJemaat.Api.IntegrationTests.Infrastructure;
-using ProfesiJemaat.Api.Registration;
+using ProfesiJemaat.Core.Registration;
 
 namespace ProfesiJemaat.Api.IntegrationTests.Registration;
 

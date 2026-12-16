@@ -1,8 +1,8 @@
 using System.Net;
 using System.Net.Http.Json;
-using ProfesiJemaat.Api.Data;
+using ProfesiJemaat.Core.Data;
 using ProfesiJemaat.Api.IntegrationTests.Infrastructure;
-using ProfesiJemaat.Api.Profiles;
+using ProfesiJemaat.Core.Profiles;
 
 namespace ProfesiJemaat.Api.IntegrationTests.Profiles;
 

@@ -4,8 +4,8 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
-using ProfesiJemaat.Api.Admin;
-using ProfesiJemaat.Api.Data;
+using ProfesiJemaat.Core.Admin;
+using ProfesiJemaat.Core.Data;
 using Testcontainers.PostgreSql;
 
 namespace ProfesiJemaat.Api.IntegrationTests.Infrastructure;

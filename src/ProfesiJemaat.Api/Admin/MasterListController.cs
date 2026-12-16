@@ -1,14 +1,13 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using ProfesiJemaat.Api.MasterList;
-using ProfesiJemaat.Api.UseCases.MasterList;
+using ProfesiJemaat.Core.MasterList;
 
 namespace ProfesiJemaat.Api.Admin;
 
 [ApiController]
 [Authorize]
 [Route("api/admin/master-list")]
-public sealed class MasterListController(ImportMasterListUseCase importMasterList) : ControllerBase
+public sealed class MasterListController(IMasterListService masterListService) : ControllerBase
 {
     private const int MaxFileBytes = 5 * 1024 * 1024;
 
@@ -17,6 +16,6 @@ public sealed class MasterListController(ImportMasterListUseCase importMasterLis
     public async Task<ActionResult<MasterListImportResult>> UploadAsync(IFormFile file, CancellationToken cancellationToken)
     {
         await using var stream = file.OpenReadStream();
-        return Ok(await importMasterList.ExecuteAsync(stream, Path.GetFileName(file.FileName), cancellationToken));
+        return Ok(await masterListService.ImportAsync(stream, Path.GetFileName(file.FileName), cancellationToken));
     }
 }

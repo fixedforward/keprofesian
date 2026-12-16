@@ -1,13 +1,13 @@
 using Microsoft.AspNetCore.Mvc;
-using ProfesiJemaat.Api.UseCases.Registration;
+using ProfesiJemaat.Core.Registration;
 
 namespace ProfesiJemaat.Api.Registration;
 
 [ApiController]
 [Route("api/registrations")]
-public sealed class RegistrationsController(RegisterMemberUseCase registerMember) : ControllerBase
+public sealed class RegistrationsController(IRegistrationService registrationService) : ControllerBase
 {
     [HttpPost]
     public async Task<IActionResult> RegisterAsync(RegistrationRequest request, CancellationToken cancellationToken) =>
-        StatusCode(StatusCodes.Status201Created, await registerMember.ExecuteAsync(request, cancellationToken));
+        StatusCode(StatusCodes.Status201Created, await registrationService.RegisterAsync(request, cancellationToken));
 }

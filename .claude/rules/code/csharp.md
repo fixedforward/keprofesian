@@ -14,10 +14,10 @@ collection is empty/non-empty — it's clearer and faster.
 
 When you create or move a file, check that its namespace is correct before you finish:
 - The namespace must match the project's root namespace plus the folder path
-  (e.g. `src/ProfesiJemaat.Api/MasterList/MasterListParser.cs` → `ProfesiJemaat.Api.MasterList`).
+  (e.g. `src/ProfesiJemaat.Core/MasterList/MasterListParser.cs` → `ProfesiJemaat.Core.MasterList`).
 - Match the namespace style used by sibling files in the same folder (file-scoped vs block).
 - Check `using` statements in callers and tests still resolve after the change.
-- Check test files mirror the namespace of the code they test (e.g. `ProfesiJemaat.Api.Tests.MasterList`).
+- Check test files mirror the namespace of the code they test (e.g. `ProfesiJemaat.Core.Tests.MasterList`).
 
 ## Unused usings
 

@@ -9,6 +9,7 @@ FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 COPY Directory.Build.props ./
 COPY src/ProfesiJemaat.Api/ProfesiJemaat.Api.csproj src/ProfesiJemaat.Api/
+COPY src/ProfesiJemaat.Core/ProfesiJemaat.Core.csproj src/ProfesiJemaat.Core/
 RUN dotnet restore src/ProfesiJemaat.Api/ProfesiJemaat.Api.csproj
 COPY src/ src/
 COPY --from=web /src/src/ProfesiJemaat.Api/wwwroot src/ProfesiJemaat.Api/wwwroot

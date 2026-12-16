@@ -1,4 +1,4 @@
-using ProfesiJemaat.Api.Data;
+using ProfesiJemaat.Core.Data;
 
 namespace ProfesiJemaat.Api.IntegrationTests.Infrastructure;
 

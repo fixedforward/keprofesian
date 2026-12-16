@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Identity;
-using ProfesiJemaat.Api.Data;
+using ProfesiJemaat.Core.Data;
 
 namespace ProfesiJemaat.Api.Admin;
 

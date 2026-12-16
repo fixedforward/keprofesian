@@ -10,9 +10,13 @@ A public list where church members can look up each other's work.
 
 ## Stack
 
-- `src/ProfesiJemaat.Api`: ASP.NET Core (.NET 10) controllers, EF Core + PostgreSQL (Npgsql), ClosedXML.
+- `src/ProfesiJemaat.Api`: ASP.NET Core (.NET 10) host: controllers, admin login, error filter, `Program.cs`. References Core.
+- `src/ProfesiJemaat.Core`: everything without HTTP.
+  - Services per feature with an interface (`Registration/`, `Profiles/`, `Admin/`, `MasterList/`), plus the request and response types they use.
+  - EF Core + PostgreSQL (Npgsql) in `Data/` with the migrations, and the ClosedXML master list parser.
+  - A service reports an error by throwing `ServiceException`. The Api's `ServiceExceptionFilter` turns it into an HTTP status.
 - `web/`: React + Vite + TypeScript.
-- `tests/`: xUnit unit tests (`ProfesiJemaat.Api.Tests`) and integration tests (`ProfesiJemaat.Api.IntegrationTests`, a real Postgres in Docker via Testcontainers).
+- `tests/`: xUnit unit tests (`ProfesiJemaat.Core.Tests`) and integration tests (`ProfesiJemaat.Api.IntegrationTests`, a real Postgres in Docker via Testcontainers).
 
 ## Rules
 
