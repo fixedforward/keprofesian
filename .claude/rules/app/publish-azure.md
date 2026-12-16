@@ -13,7 +13,7 @@ One Docker container on Azure Container Apps (Consumption, scale to zero), data 
    - `setup.sh` only runs three step scripts, which you can also run on their own. All of them read `infra/settings.sh`.
      - `./infra/build-image.sh`: builds and pushes the image, and prints its name.
      - `./infra/deploy-bicep.sh [image]`: deploys `main.bicep`. Without an image it keeps the one that runs now, e.g. after you change a secret in `settings.sh`.
-     - `./infra/setup-github-login.sh`: the GitHub OIDC login.
+     - `./infra/setup-gactions-login.sh`: the GitHub Actions OIDC login.
      - Example, a new build from this Mac: `./infra/deploy-bicep.sh "$(./infra/build-image.sh)"`.
 4. **GitHub** (only for deploys from GitHub Actions): set the secrets (`AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`) and variables (`AZURE_RESOURCE_GROUP`, `AZURE_CONTAINERAPP_NAME`) that the script prints, then push to `main`.
 5. **Placeholder image**: on a first run without a push token, the app runs Microsoft's `aspnetapp` sample (it also listens on port 8080) until the first real deploy. While it runs, the Bicep skips the `/api/health` probes, because the sample has no such route. For a deploy from GitHub Actions without a pull token, make the `ghcr.io` package public (GitHub profile > Packages > the package > Package settings).

@@ -11,7 +11,7 @@
 # It runs these steps, which you can also run on their own:
 #   build-image.sh          build and push the image (only with GHCR_PUSH_TOKEN)
 #   deploy-bicep.sh         resource group, main.bicep, secrets
-#   setup-github-login.sh   OIDC login for GitHub Actions (only with GITHUB_REPO)
+#   setup-gactions-login.sh OIDC login for GitHub Actions (only with GITHUB_REPO)
 #
 # Safe to run again: it keeps the image that runs now (unless you build a new one)
 # and reuses the GitHub login it made before.
@@ -43,5 +43,5 @@ fi
 "$INFRA_DIR/deploy-bicep.sh" ${IMAGE:+"$IMAGE"}
 
 if [[ -n "$GITHUB_REPO" ]]; then
-  "$INFRA_DIR/setup-github-login.sh"
+  "$INFRA_DIR/setup-gactions-login.sh"
 fi

@@ -4,6 +4,23 @@
 # GitHub proves who it is to Azure with OIDC, and gets Contributor on this resource group only.
 # Each step checks first, so a re-run reuses what exists instead of making a copy.
 #
+# Run it once. It writes down in Entra ID which GitHub repo and branch to trust.
+# The tokens below are new on every deploy and last only minutes.
+#
+# Token flow on every push to main (.github/workflows/deploy.yml):
+#   1. The job asks GitHub's OIDC server (token.actions.githubusercontent.com) for an ID token.
+#      It may, because of "permissions: id-token: write".
+#   2. GitHub returns a signed JWT with, among others:
+#        iss = https://token.actions.githubusercontent.com
+#        sub = repo:<owner>@<owner id>/<repo>@<repo id>:ref:refs/heads/main
+#        aud = api://AzureADTokenExchange
+#   3. azure/login sends that JWT, with AZURE_CLIENT_ID and AZURE_TENANT_ID, to Entra ID.
+#   4. Entra ID checks GitHub's signature, then compares iss, sub and aud with the federated
+#      credential made below. One different character in sub and the login fails.
+#   5. Entra ID returns a short-lived Azure access token for the app registration made below.
+#   6. The job uses it to tell the container app which new image to run.
+#      Azure then pulls that image from ghcr.io itself, with the registry-password secret.
+#
 # Needs GITHUB_REPO (owner/name) in infra/settings.sh. Run it after deploy-bicep.sh made the resource group.
 
 set -euo pipefail

@@ -324,7 +324,7 @@ The files in `infra/` and `.github/` do the same steps, written down once so the
 | Step 8: `--registry-*` | [main.bicep:68](../infra/main.bicep#L68) |
 | Not done by hand: health probes on `/api/health` | [main.bicep:99](../infra/main.bicep#L99). By hand, Azure only checks that port 8080 accepts a connection. |
 | Step 10: `az containerapp update --image` | [deploy.yml:64](../.github/workflows/deploy.yml#L64) |
-| You run `az login` as yourself | [setup-github-login.sh:21](../infra/setup-github-login.sh#L21): GitHub proves who it is to Azure (OIDC), so no password is stored anywhere |
+| You run `az login` as yourself | [setup-gactions-login.sh:38](../infra/setup-gactions-login.sh#L38): GitHub proves who it is to Azure (OIDC), so no password is stored anywhere |
 
 - You can run `setup.sh` on top of the by-hand setup if both use the same names (`APP_NAME`, `RESOURCE_GROUP`).
 - The Bicep then takes over the app's settings, such as secrets, size and probes.
