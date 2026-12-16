@@ -15,5 +15,31 @@ services:
       timeout: 3s
       retries: 10
 
+  app:
+    build: .
+    pull_policy: build
+    ports:
+      - "8080:8080"
+    environment:
+      ConnectionStrings__Default: "Host=db;Port=5432;Database=profesijemaat;Username=postgres;Password=dev-only-postgres-pw"
+      Admin__Email: admin@local.test
+      Admin__Password: Dev-Only-Admin-Pw-2026
+    depends_on:
+      db:
+        condition: service_healthy
+    develop:
+      watch:
+        - path: src
+          action: rebuild
+          ignore:
+            - "**/bin/"
+            - "**/obj/"
+            - "**/wwwroot/"
+        - path: web
+          action: rebuild
+          ignore:
+            - node_modules/
+            - dist/
+
 volumes:
   pgdata:
