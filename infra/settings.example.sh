@@ -1,5 +1,5 @@
 # Copy this file to infra/settings.sh and fill it in. Git ignores settings.sh, so your secrets stay out of the repo.
-# A secret you leave empty is asked for when setup.sh runs.
+# A secret you leave empty is asked for when a script in infra/ runs.
 
 # Azure. Leave SUBSCRIPTION_ID empty to use the one `az login` picked.
 SUBSCRIPTION_ID=""

@@ -82,14 +82,13 @@ echo -n "Admin password: "; read -rs ADMIN_PASSWORD; echo
 docker buildx build --platform linux/amd64 -t $IMAGE --load .
 ```
 
-- Rancher Desktop pretends to be an amd64 machine (emulation), so the build is slower. Expect several minutes.
-- If it's very slow or crashes during `dotnet restore`, turn on Rosetta:
-  - Rancher Desktop > Preferences > Virtual Machine > Emulation > **VZ**, and tick **Enable Rosetta support**.
+- `npm` and `dotnet` run on your Mac's own CPU (`--platform=$BUILDPLATFORM` in the Dockerfile). They only *produce* amd64 output (`-a $TARGETARCH`).
+- Why: running them as amd64 needs emulation (QEMU). .NET crashes under QEMU with errors like `AccessViolationException` during `dotnet restore`.
 
 What the [Dockerfile](../Dockerfile) does, in 3 stages:
-1. `node:24-alpine` runs `npm run build`. The React app goes to `src/ProfesiJemaat.Api/wwwroot`.
-2. `dotnet/sdk:10.0` runs `dotnet publish` on the API, with that `wwwroot` inside it.
-3. `dotnet/aspnet:10.0` is a small runtime-only image. It gets only the published files and listens on **port 8080**.
+1. `node:24-alpine` runs `npm run build` on your Mac's CPU. The React app goes to `src/ProfesiJemaat.Api/wwwroot`.
+2. `dotnet/sdk:10.0` runs on your Mac's CPU too. It runs `dotnet publish -a amd64` on the API, with that `wwwroot` inside it.
+3. `dotnet/aspnet:10.0` is a small, amd64, runtime-only image. It only gets the published files (no commands run in it), and it listens on **port 8080**.
 
 Check:
 
@@ -105,12 +104,17 @@ Why do this:
 - If it fails here, the problem is the image or Neon, not Azure.
 - It's much easier to debug on your own machine.
 
+Run a native (arm64) build of the same Dockerfile, not `$IMAGE`:
+- `$IMAGE` is amd64. On your Mac it would run .NET under emulation (QEMU), and crash.
+- Same Dockerfile and same code. Only the CPU type differs. Azure runs `$IMAGE` on real amd64 machines.
+
 ```bash
+docker build -t profesi-jemaat:local .
 docker run --rm -it -p 8080:8080 \
   -e ConnectionStrings__Default="$DB_CONN" \
   -e Admin__Email="$ADMIN_EMAIL" \
   -e Admin__Password="$ADMIN_PASSWORD" \
-  $IMAGE
+  profesi-jemaat:local
 ```
 
 - `ConnectionStrings__Default` with `__` becomes the config key `ConnectionStrings:Default`. ASP.NET Core does this for every environment variable.
@@ -311,7 +315,7 @@ The files in `infra/` and `.github/` do the same steps, written down once so the
 |---|---|
 | Step 2: `docker buildx build --platform linux/amd64` | [deploy.yml:53](../.github/workflows/deploy.yml#L53) (`platforms: linux/amd64`) |
 | Step 4: `docker login` with your own token | [deploy.yml:48](../.github/workflows/deploy.yml#L48), using GitHub's built-in `GITHUB_TOKEN`, with no token for you to manage |
-| Step 6: `az group create` | [setup.sh:26](../infra/setup.sh#L26) |
+| Step 6: `az group create` | [deploy-bicep.sh:40](../infra/deploy-bicep.sh#L40) |
 | Step 7: `az containerapp env create --logs-destination none` | [main.bicep:40](../infra/main.bicep#L40), which has no logs settings |
 | Step 8: `--target-port 8080 --ingress external` | [main.bicep:61](../infra/main.bicep#L61) |
 | Step 8: `--cpu 0.25 --memory 0.5Gi` | [main.bicep:81](../infra/main.bicep#L81) |
@@ -320,7 +324,7 @@ The files in `infra/` and `.github/` do the same steps, written down once so the
 | Step 8: `--registry-*` | [main.bicep:68](../infra/main.bicep#L68) |
 | Not done by hand: health probes on `/api/health` | [main.bicep:99](../infra/main.bicep#L99). By hand, Azure only checks that port 8080 accepts a connection. |
 | Step 10: `az containerapp update --image` | [deploy.yml:64](../.github/workflows/deploy.yml#L64) |
-| You run `az login` as yourself | [setup.sh:43](../infra/setup.sh#L43): GitHub proves who it is to Azure (OIDC), so no password is stored anywhere |
+| You run `az login` as yourself | [setup-github-login.sh:21](../infra/setup-github-login.sh#L21): GitHub proves who it is to Azure (OIDC), so no password is stored anywhere |
 
 - You can run `setup.sh` on top of the by-hand setup if both use the same names (`APP_NAME`, `RESOURCE_GROUP`).
 - The Bicep then takes over the app's settings, such as secrets, size and probes.
