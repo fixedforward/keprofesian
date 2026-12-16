@@ -16,6 +16,9 @@ ADMIN_PASSWORD=""
 
 # Resend: the API key (re_...) the app uses to send email.
 RESEND_API_KEY=""
+# The sender of the login code emails, on a domain you verified in Resend,
+# e.g. "Profesi Jemaat <noreply@example.com>".
+RESEND_FROM=""
 
 # ghcr.io, with your GitHub username and classic tokens.
 # Push token (write:packages): set it to build and push the image from this Mac.

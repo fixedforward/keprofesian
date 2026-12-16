@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using ProfesiJemaat.Core.Data;
+using ProfesiJemaat.Services.Otp;
 
 namespace ProfesiJemaat.Services.Registration;
 
@@ -14,7 +15,8 @@ public sealed record RegistrationRequest(
     [StringLength(500)] string? Certification,
     [StringLength(500)] string? Hobby,
     IReadOnlyList<RegistrationLinkRequest>? Links,
-    bool Consent) : IValidatableObject
+    bool Consent,
+    OtpLanguage Language = OtpLanguage.Id) : IValidatableObject
 {
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {

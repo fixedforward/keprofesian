@@ -507,3 +507,128 @@ tr:last-child td {
     padding: 1rem;
   }
 }
+
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.logout-button {
+  margin-top: 0.5rem;
+  background: transparent;
+  color: var(--sidebar-text);
+  border: 1px solid var(--sidebar-active);
+}
+
+.guide-button-admin {
+  margin-top: 0.5rem;
+}
+
+.actor-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.75rem;
+  margin: 0.75rem 0;
+}
+
+.actor-card {
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--accent);
+  border-radius: 10px;
+  background: var(--accent-soft);
+}
+
+.actor-card h4 {
+  margin: 0 0 0.5rem;
+}
+
+.actor-card dl {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0;
+}
+
+.actor-card dt {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+.actor-card dd {
+  margin: 0;
+}
+
+.guide-flow {
+  display: grid;
+  gap: 1.6rem;
+  margin: 1rem 0 1.25rem;
+  padding: 0;
+  list-style: none;
+}
+
+.flow-step {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.flow-step:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: 25%;
+  bottom: -1.6rem;
+  height: 1.6rem;
+  border-left: 2px solid var(--border);
+}
+
+.flow-box {
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  text-align: center;
+}
+
+.flow-check .flow-box {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.flow-done .flow-box {
+  border-color: var(--success-text);
+  background: var(--success-bg);
+  color: var(--success-text);
+}
+
+.flow-branches {
+  display: grid;
+  gap: 0.3rem;
+  font-size: 0.9rem;
+}
+
+.flow-yes {
+  color: var(--success-text);
+  font-weight: 600;
+}
+
+.flow-no {
+  padding: 0.4rem 0.6rem;
+  border-radius: 6px;
+  background: var(--error-bg);
+  color: var(--error-text);
+}
+
+@media (max-width: 640px) {
+  .flow-step {
+    grid-template-columns: 1fr;
+  }
+
+  .flow-step:not(:last-child)::after {
+    left: 50%;
+  }
+}

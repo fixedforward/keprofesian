@@ -7,4 +7,5 @@ public enum ProfileStatus
 {
     Active,
     Removed,
+    Pending,
 }

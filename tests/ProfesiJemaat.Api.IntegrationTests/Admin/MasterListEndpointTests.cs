@@ -5,6 +5,7 @@ using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using ProfesiJemaat.Api.IntegrationTests.Infrastructure;
 using ProfesiJemaat.Services.MasterList;
+using ProfesiJemaat.Services.Registration;
 
 namespace ProfesiJemaat.Api.IntegrationTests.Admin;
 
@@ -63,6 +64,34 @@ public class MasterListEndpointTests : IntegrationTest
         Assert.True(members["6281200000002"].IsActive);
         Assert.Equal("New Street 2", members["6281200000002"].Address);
         Assert.True(members["6281200000003"].IsActive);
+    }
+
+    [Fact]
+    public async Task Upload_MemberBackInFile_CanSignUpAgain()
+    {
+        await Factory.LoginAsAdminAsync(Client);
+        using var january = MasterListWorkbook.Build(
+            MasterListWorkbook.Row("Fake Person One", Phone1),
+            MasterListWorkbook.Row("Fake Person Two", Phone2));
+        using var february = MasterListWorkbook.Build(MasterListWorkbook.Row("Fake Person Two", Phone2));
+        using var march = MasterListWorkbook.Build(
+            MasterListWorkbook.Row("Fake Person One", Phone1),
+            MasterListWorkbook.Row("Fake Person Two", Phone2));
+        await UploadAsync(january);
+        await UploadAsync(february);
+        var signUpWhileMissing = await SignUpPersonOneAsync();
+
+        var response = await UploadAsync(march);
+
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, signUpWhileMissing.StatusCode);
+        Assert.Equal("no_master_match", await signUpWhileMissing.ReadProblemCodeAsync());
+        var json = await response.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal(0, json.GetProperty("added").GetInt32());
+        Assert.Equal(2, json.GetProperty("updated").GetInt32());
+        Assert.Equal(0, json.GetProperty("deactivated").GetInt32());
+        var member = await Factory.QueryAsync(db => db.MasterMembers.SingleAsync(m => m.PhoneNormalized == "6281200000001"));
+        Assert.True(member.IsActive);
+        Assert.Equal(HttpStatusCode.Created, (await SignUpPersonOneAsync()).StatusCode);
     }
 
     [Fact]
@@ -157,6 +186,20 @@ public class MasterListEndpointTests : IntegrationTest
 
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
+
+    private Task<HttpResponseMessage> SignUpPersonOneAsync() =>
+        Client.PostAsJsonAsync("/api/registrations", new RegistrationRequest(
+            Name: "Fake Person One",
+            Phone: Phone1,
+            Email: "one@example.test",
+            Company: null,
+            BusinessField: "Jasa Keuangan",
+            JobTitle: null,
+            Address: null,
+            Certification: null,
+            Hobby: null,
+            Links: null,
+            Consent: true));
 
     private async Task<HttpResponseMessage> UploadAsync(Stream xlsx)
     {

@@ -1,8 +1,7 @@
 using System.Security.Claims;
-using Microsoft.AspNetCore.Authentication;
-using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using ProfesiJemaat.Api.Common;
 using ProfesiJemaat.Services.Admin;
 
 namespace ProfesiJemaat.Api.Admin;
@@ -16,11 +15,7 @@ public sealed class AdminAuthController(IAdminService adminService) : Controller
     public async Task<IActionResult> LoginAsync(LoginRequest request, CancellationToken cancellationToken)
     {
         var admin = await adminService.VerifyLoginAsync(request, cancellationToken);
-
-        var identity = new ClaimsIdentity(
-            [new Claim(ClaimTypes.NameIdentifier, admin.Id.ToString()), new Claim(ClaimTypes.Email, admin.Email)],
-            CookieAuthenticationDefaults.AuthenticationScheme);
-        await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, new ClaimsPrincipal(identity));
+        await HttpContext.SignInAsAdminAsync(admin.Id, admin.Email);
         return NoContent();
     }
 
@@ -40,15 +35,15 @@ public sealed class AdminAuthController(IAdminService adminService) : Controller
         return await LoginAsync(request, cancellationToken);
     }
 
-    [Authorize]
+    [Authorize(Policy = AuthPolicies.Admin)]
     [HttpPost("logout")]
     public async Task<IActionResult> LogoutAsync()
     {
-        await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+        await HttpContext.SignOutAppAsync();
         return NoContent();
     }
 
-    [Authorize]
+    [Authorize(Policy = AuthPolicies.Admin)]
     [HttpGet("me")]
     public IActionResult Me() => Ok(new AdminMeResponse(User.FindFirstValue(ClaimTypes.Email) ?? string.Empty));
 }

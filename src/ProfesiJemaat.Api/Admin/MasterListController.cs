@@ -1,11 +1,12 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using ProfesiJemaat.Api.Common;
 using ProfesiJemaat.Services.MasterList;
 
 namespace ProfesiJemaat.Api.Admin;
 
 [ApiController]
-[Authorize]
+[Authorize(Policy = AuthPolicies.Admin)]
 [Route("api/admin/master-list")]
 public sealed class MasterListController(IMasterListService masterListService) : ControllerBase
 {

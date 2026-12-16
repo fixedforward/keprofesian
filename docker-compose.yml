@@ -3,14 +3,13 @@ services:
     image: postgres:17-alpine
     ports:
       - "5432:5432"
-    environment:
-      POSTGRES_DB: profesijemaat
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: dev-only-postgres-pw
+    env_file:
+      - path: .env
+        required: true
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d profesijemaat"]
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 5s
       timeout: 3s
       retries: 10
@@ -19,13 +18,13 @@ services:
     build:
       context: .
       args:
-        VITE_DEV_LOGIN: "true"
+        VITE_DEV_LOGIN: ${VITE_DEV_LOGIN:-false}
     pull_policy: build
     ports:
       - "8080:8080"
-    environment:
-      ASPNETCORE_ENVIRONMENT: Development
-      ConnectionStrings__Default: "Host=db;Port=5432;Database=profesijemaat;Username=postgres;Password=dev-only-postgres-pw"
+    env_file:
+      - path: .env
+        required: true
     depends_on:
       db:
         condition: service_healthy

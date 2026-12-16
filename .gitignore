@@ -28,3 +28,4 @@ infra/settings.sh
 
 ## Built React app, written by the web build
 src/ProfesiJemaat.Api/wwwroot/
+.env

@@ -6,6 +6,7 @@
 
   <ItemGroup>
     <PackageReference Include="ClosedXML" Version="0.105.1" />
+    <PackageReference Include="Resend" Version="0.29.0" />
   </ItemGroup>
 
   <ItemGroup>

@@ -6,6 +6,7 @@ public static class TestData
 {
     public const string MemberName = "Yakob Pattiraja";
     public const string MemberPhone = "6281211112222";
+    public const string MemberEmail = "fake@example.test";
 
     public static MasterMember MasterMember(
         string fullName = MemberName,
@@ -27,7 +28,8 @@ public static class TestData
         string? jobTitle = null,
         string? address = null,
         string? hobby = null,
-        string? certification = null) => new()
+        string? certification = null,
+        string email = MemberEmail) => new()
     {
         MasterMember = MasterMember(name, phoneNormalized),
         Name = name,
@@ -38,7 +40,7 @@ public static class TestData
         Address = address,
         Hobby = hobby,
         Certification = certification,
-        Email = "fake@example.test",
+        Email = email,
         Status = status,
         ConsentAt = DateTime.UtcNow,
         CreatedAt = DateTime.UtcNow,

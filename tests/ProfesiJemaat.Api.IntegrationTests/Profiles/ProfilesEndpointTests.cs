@@ -60,12 +60,14 @@ public class ProfilesEndpointTests : IntegrationTest
         Assert.Equal("Budi Santoso", Assert.Single(cards).Name);
     }
 
-    [Fact]
-    public async Task Search_RemovedProfile_IsNotReturned()
+    [Theory]
+    [InlineData(ProfileStatus.Removed)]
+    [InlineData(ProfileStatus.Pending)]
+    public async Task Search_ProfileNotActive_IsNotReturned(ProfileStatus status)
     {
         await SeedAsync(
             TestData.Profile("Andi Wijaya", "6281200000001"),
-            TestData.Profile("Budi Santoso", "6281200000002", status: ProfileStatus.Removed));
+            TestData.Profile("Budi Santoso", "6281200000002", status: status));
 
         var cards = await SearchAsync("/api/profiles?q=budi");
 

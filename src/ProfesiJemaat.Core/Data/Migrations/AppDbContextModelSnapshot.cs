@@ -239,6 +239,47 @@ namespace ProfesiJemaat.Core.Data.Migrations
                     b.ToTable("ProfileLinks");
                 });
 
+            modelBuilder.Entity("ProfesiJemaat.Core.Otp.OneTimeCode", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("Attempts")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("CodeHash")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("NewEmail")
+                        .HasColumnType("text");
+
+                    b.Property<int>("ProfileId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Purpose")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("UsedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProfileId", "Purpose", "CreatedAt");
+
+                    b.ToTable("OneTimeCodes");
+                });
+
             modelBuilder.Entity("ProfesiJemaat.Core.Data.Profile", b =>
                 {
                     b.HasOne("ProfesiJemaat.Core.Data.MasterMember", "MasterMember")
@@ -257,6 +298,17 @@ namespace ProfesiJemaat.Core.Data.Migrations
                         .HasForeignKey("ProfileId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("ProfesiJemaat.Core.Otp.OneTimeCode", b =>
+                {
+                    b.HasOne("ProfesiJemaat.Core.Data.Profile", "Profile")
+                        .WithMany()
+                        .HasForeignKey("ProfileId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Profile");
                 });
 
             modelBuilder.Entity("ProfesiJemaat.Core.Data.Profile", b =>

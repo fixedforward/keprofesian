@@ -1,4 +1,5 @@
 import { useTexts } from '../i18n/useLanguage'
+import type { Texts } from '../i18n/id'
 
 const exampleColumns = ['A', 'B', 'C', 'D', 'E']
 const exampleHeaderRow = 3
@@ -42,7 +43,7 @@ function ExampleSheet() {
                   return (
                     <td key={cellIndex} className={required ? 'example-required' : undefined}>
                       {cell}
-                      {required && <span className="example-badge">{texts.guide.example.required}</span>}
+                      {required && <span className="example-badge">{texts.adminGuide.example.required}</span>}
                     </td>
                   )
                 })}
@@ -55,18 +56,26 @@ function ExampleSheet() {
   )
 }
 
-export function GuidePage() {
+interface GuideContent {
+  title: string
+  intro: string
+  sections: Texts['guide']['sections']
+  example?: Texts['adminGuide']['example']
+}
+
+export function GuidePage({ variant = 'member' }: { variant?: 'member' | 'admin' }) {
   const texts = useTexts()
-  const { sections, example } = texts.guide
+  const guide: GuideContent = variant === 'admin' ? texts.adminGuide : texts.guide
+  const { sections, example } = guide
 
   return (
     <section>
-      <h2>{texts.guide.title}</h2>
-      <p className="muted">{texts.guide.intro}</p>
+      <h2>{guide.title}</h2>
+      <p className="muted">{guide.intro}</p>
 
       <nav className="guide-contents" aria-label={texts.guide.contents}>
         <ol>
-          {[...sections, example].map((part) => (
+          {(example ? [...sections, example] : sections).map((part) => (
             <li key={part.id}>
               <a href={`#${part.id}`}>{part.title}</a>
             </li>
@@ -82,6 +91,46 @@ export function GuidePage() {
               <strong>{texts.guide.tip}:</strong> {section.tip}
             </p>
           )}
+          {section.actors && (
+            <div className="actor-grid">
+              {section.actors.map((actor) => (
+                <div key={actor.name} className="actor-card">
+                  <h4>{actor.name}</h4>
+                  <dl>
+                    {actor.facts.map((fact) => (
+                      <div key={fact.label}>
+                        <dt>{fact.label}</dt>
+                        <dd>
+                          <RichText text={fact.text} />
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                </div>
+              ))}
+            </div>
+          )}
+          {section.flow && (
+            <ol className="guide-flow" aria-label={texts.guide.flow}>
+              {section.flow.map((step) => (
+                <li key={step.text} className={`flow-step flow-${step.kind ?? 'action'}`}>
+                  <div className="flow-box">
+                    <RichText text={step.text} />
+                  </div>
+                  {step.kind === 'check' && (
+                    <div className="flow-branches">
+                      <span className="flow-yes">{texts.guide.yes} ↓</span>
+                      {step.no && (
+                        <span className="flow-no">
+                          <strong>{texts.guide.no} →</strong> <RichText text={step.no} />
+                        </span>
+                      )}
+                    </div>
+                  )}
+                </li>
+              ))}
+            </ol>
+          )}
           <ol className="guide-steps">
             {section.steps.map((step) => (
               <li key={step}>
@@ -92,18 +141,20 @@ export function GuidePage() {
         </article>
       ))}
 
-      <article id={example.id} className="guide-section">
-        <h3>{example.title}</h3>
-        <p>{example.intro}</p>
-        <ExampleSheet />
-        <ul className="guide-steps">
-          {example.notes.map((note) => (
-            <li key={note}>
-              <RichText text={note} />
-            </li>
-          ))}
-        </ul>
-      </article>
+      {example && (
+        <article id={example.id} className="guide-section">
+          <h3>{example.title}</h3>
+          <p>{example.intro}</p>
+          <ExampleSheet />
+          <ul className="guide-steps">
+            {example.notes.map((note) => (
+              <li key={note}>
+                <RichText text={note} />
+              </li>
+            ))}
+          </ul>
+        </article>
+      )}
     </section>
   )
 }

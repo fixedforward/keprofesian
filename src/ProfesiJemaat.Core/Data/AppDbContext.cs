@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using ProfesiJemaat.Core.Otp;
 
 namespace ProfesiJemaat.Core.Data;
 
@@ -10,6 +11,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
     public DbSet<ProfileLink> ProfileLinks => Set<ProfileLink>();
     public DbSet<AdminUser> AdminUsers => Set<AdminUser>();
     public DbSet<MasterListImport> MasterListImports => Set<MasterListImport>();
+    public DbSet<OneTimeCode> OneTimeCodes => Set<OneTimeCode>();
     public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -33,6 +35,16 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
                 .WithOne()
                 .HasForeignKey(link => link.ProfileId)
                 .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<OneTimeCode>(code =>
+        {
+            code.Property(c => c.Purpose).HasConversion<string>();
+            code.HasOne(c => c.Profile)
+                .WithMany()
+                .HasForeignKey(c => c.ProfileId)
+                .OnDelete(DeleteBehavior.Cascade);
+            code.HasIndex(c => new { c.ProfileId, c.Purpose, c.CreatedAt });
         });
     }
 }

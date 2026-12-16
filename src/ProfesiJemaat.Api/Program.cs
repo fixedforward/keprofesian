@@ -28,8 +28,8 @@ builder.Services.Configure<ForwardedHeadersOptions>(options =>
     options.KnownIPNetworks.Clear();
     options.KnownProxies.Clear();
 });
-builder.Services.AddServices();
-builder.Services.AddAdminAuthentication();
+builder.Services.AddServices(builder.Configuration);
+builder.Services.AddAppAuthentication();
 
 var app = builder.Build();
 

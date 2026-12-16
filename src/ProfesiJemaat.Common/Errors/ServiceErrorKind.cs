@@ -7,4 +7,5 @@ public enum ServiceErrorKind
     NotFound,
     Conflict,
     RuleViolation,
+    TooManyRequests,
 }

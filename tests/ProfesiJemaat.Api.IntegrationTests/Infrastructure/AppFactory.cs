@@ -2,10 +2,13 @@ using System.Net;
 using System.Net.Http.Json;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 using ProfesiJemaat.Core.Data;
 using ProfesiJemaat.Services.Admin;
+using ProfesiJemaat.Services.Members;
+using ProfesiJemaat.Services.Otp;
 using Testcontainers.PostgreSql;
 
 namespace ProfesiJemaat.Api.IntegrationTests.Infrastructure;
@@ -21,10 +24,12 @@ public sealed class AppFactory : WebApplicationFactory<Program>
 
     private readonly string _connectionString;
     private readonly string _environment;
+    private readonly IReadOnlyDictionary<string, string?> _settings;
 
-    public AppFactory(string environment = "Testing")
+    public AppFactory(string environment = "Testing", IReadOnlyDictionary<string, string?>? settings = null)
     {
         _environment = environment;
+        _settings = settings ?? new Dictionary<string, string?>();
         EnsureContainerStartedAsync().GetAwaiter().GetResult();
         var databaseName = $"test_{Guid.NewGuid():N}";
         _connectionString = new NpgsqlConnectionStringBuilder(Container.GetConnectionString())
@@ -32,6 +37,8 @@ public sealed class AppFactory : WebApplicationFactory<Program>
             Database = databaseName,
         }.ConnectionString;
     }
+
+    public FakeOtpSender OtpSender { get; } = new();
 
     public HttpClient CreateApiClient() =>
         CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, HandleCookies = true });
@@ -41,6 +48,15 @@ public sealed class AppFactory : WebApplicationFactory<Program>
         var response = await client.PostAsJsonAsync(
             "/api/admin/login",
             new LoginRequest(AdminEmail, AdminPassword));
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+    }
+
+    public async Task LoginAsMemberAsync(HttpClient client, string identifier = TestData.MemberEmail)
+    {
+        var codeResponse = await client.PostAsJsonAsync("/api/members/login/code", new MemberLoginCodeRequest(identifier));
+        Assert.Equal(HttpStatusCode.NoContent, codeResponse.StatusCode);
+        var code = OtpSender.Sent[^1].Code;
+        var response = await client.PostAsJsonAsync("/api/members/login", new MemberLoginRequest(identifier, code));
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
     }
 
@@ -65,6 +81,14 @@ public sealed class AppFactory : WebApplicationFactory<Program>
         builder.UseSetting("Admin:Email", AdminEmail);
         builder.UseSetting("Admin:Password", AdminPassword);
         builder.UseSetting("ConnectionStrings:Default", _connectionString);
+        builder.UseSetting("Resend:ApiKey", "re_test_only");
+        builder.UseSetting("Resend:From", "Profesi Jemaat <noreply@example.test>");
+        foreach (var (key, value) in _settings)
+        {
+            builder.UseSetting(key, value);
+        }
+
+        builder.ConfigureTestServices(services => services.AddSingleton<IOtpSender>(OtpSender));
     }
 
     private static async Task EnsureContainerStartedAsync()

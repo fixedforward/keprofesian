@@ -31,6 +31,7 @@ public sealed class ServiceExceptionFilter(ProblemDetailsFactory problemDetailsF
         ServiceErrorKind.NotFound => StatusCodes.Status404NotFound,
         ServiceErrorKind.Conflict => StatusCodes.Status409Conflict,
         ServiceErrorKind.RuleViolation => StatusCodes.Status422UnprocessableEntity,
+        ServiceErrorKind.TooManyRequests => StatusCodes.Status429TooManyRequests,
         _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, null),
     };
 }

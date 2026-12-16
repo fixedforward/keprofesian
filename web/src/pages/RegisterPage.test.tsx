@@ -2,15 +2,19 @@ import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it } from 'vitest'
-import { json, stubFetch } from '../test/fetchMock'
+import { json, noContent, stubFetch } from '../test/fetchMock'
 import { RegisterPage } from './RegisterPage'
 
 const categories = ['Kuliner', 'Pendidikan']
 
-function renderPage(registration: () => Response = () => json({ id: 1 }, 201)) {
+function renderPage(
+  registration: () => Response = () => json({ id: 1 }, 201),
+  verify: () => Response = () => noContent(),
+) {
   const fetchMock = stubFetch({
     'GET /api/categories': () => json(categories),
     'POST /api/registrations': registration,
+    'POST /api/registrations/1/verify': verify,
   })
   render(
     <MemoryRouter>
@@ -28,6 +32,12 @@ async function fillRequiredFields(user: ReturnType<typeof userEvent.setup>) {
 }
 
 const consentLabel = /Saya setuju data profil/
+
+async function submitValidForm(user: ReturnType<typeof userEvent.setup>) {
+  await fillRequiredFields(user)
+  await user.click(screen.getByLabelText(consentLabel))
+  await user.click(screen.getByRole('button', { name: 'Kirim' }))
+}
 
 describe('RegisterPage', () => {
   it('keeps "Kirim" disabled until consent is ticked', async () => {
@@ -61,7 +71,7 @@ describe('RegisterPage', () => {
     expect(screen.getByLabelText(/^Email/)).toHaveAccessibleDescription(/login nanti, agar Anda bisa mengubah profil/)
   })
 
-  it('shows the success text and a link to the directory after a 201', async () => {
+  it('asks for the emailed code after a 201 and sends the form with the language', async () => {
     const { fetchMock, user } = renderPage()
     await fillRequiredFields(user)
     await user.click(screen.getByLabelText(consentLabel))
@@ -71,8 +81,7 @@ describe('RegisterPage', () => {
 
     await user.click(screen.getByRole('button', { name: 'Kirim' }))
 
-    expect(await screen.findByText('Pendaftaran berhasil.')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Lihat direktori' })).toHaveAttribute('href', '/')
+    expect(await screen.findByText(/Kami mengirim kode ke budi@example.test/)).toBeInTheDocument()
     const registrationCall = fetchMock.mock.calls.find(([url]) => url === '/api/registrations')
     expect(JSON.parse(registrationCall![1]!.body as string)).toEqual({
       name: 'Budi Santoso',
@@ -81,12 +90,48 @@ describe('RegisterPage', () => {
       businessField: 'Pendidikan',
       links: [{ label: 'Instagram', url: 'https://instagram.com/budi.test' }],
       consent: true,
+      language: 'id',
     })
+  })
+
+  it('shows the success text and links after the right code', async () => {
+    const { fetchMock, user } = renderPage()
+    await submitValidForm(user)
+
+    await user.type(await screen.findByLabelText(/^Kode dari email/), '123456')
+    await user.click(screen.getByRole('button', { name: 'Konfirmasi' }))
+
+    expect(await screen.findByText(/Pendaftaran berhasil/)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Lihat profil saya' })).toHaveAttribute('href', '/profil-saya')
+    expect(screen.getByRole('link', { name: 'Lihat direktori' })).toHaveAttribute('href', '/')
+    const verifyCall = fetchMock.mock.calls.find(([url]) => url === '/api/registrations/1/verify')
+    expect(JSON.parse(verifyCall![1]!.body as string)).toEqual({ code: '123456' })
+  })
+
+  it('shows an error and stays on the code step after a wrong code', async () => {
+    const { user } = renderPage(undefined, () => json({ status: 400, code: 'invalid_code' }, 400))
+    await submitValidForm(user)
+
+    await user.type(await screen.findByLabelText(/^Kode dari email/), '000000')
+    await user.click(screen.getByRole('button', { name: 'Konfirmasi' }))
+
+    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('Kode salah.'))
+    expect(screen.queryByText(/Pendaftaran berhasil/)).not.toBeInTheDocument()
+  })
+
+  it('sends the form again when asking for a new code', async () => {
+    const { fetchMock, user } = renderPage()
+    await submitValidForm(user)
+
+    await user.click(await screen.findByRole('button', { name: 'Kirim ulang kode' }))
+
+    expect(await screen.findByText('Kode baru sudah dikirim.')).toBeInTheDocument()
+    expect(fetchMock.mock.calls.filter(([url]) => url === '/api/registrations')).toHaveLength(2)
   })
 
   it.each([
     [422, 'no_master_match', 'Nomor telepon dan nama tidak cocok dengan data jemaat. Hubungi sekretariat gereja.'],
-    [409, 'already_registered', 'Nomor ini sudah terdaftar.'],
+    [409, 'already_registered', 'Nomor ini sudah terdaftar. Klik Masuk untuk mengubah profil Anda.'],
     [400, 'invalid_phone', 'Nomor telepon tidak valid.'],
   ])('shows the right text for a %i %s response', async (status, code, text) => {
     const { user } = renderPage(() => json({ status, code }, status))
@@ -96,6 +141,6 @@ describe('RegisterPage', () => {
     await user.click(screen.getByRole('button', { name: 'Kirim' }))
 
     await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent(text))
-    expect(screen.queryByText('Pendaftaran berhasil.')).not.toBeInTheDocument()
+    expect(screen.queryByLabelText(/^Kode dari email/)).not.toBeInTheDocument()
   })
 })

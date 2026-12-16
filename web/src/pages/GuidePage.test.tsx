@@ -18,7 +18,7 @@ describe('GuidePage', () => {
 
     expect(register.querySelector('ol')).not.toBeNull()
     expect(steps[0]).toHaveTextContent('Klik Registrasi di menu.')
-    expect(steps.at(-1)).toHaveTextContent('Klik Kirim.')
+    expect(steps.at(-1)).toHaveTextContent('Ketik kode itu dan klik Konfirmasi.')
   })
 
   it('shows the names of buttons and menus in bold', () => {
@@ -30,17 +30,65 @@ describe('GuidePage', () => {
   })
 
   it('links every part from the contents list', () => {
-    render(<GuidePage />)
+    render(<GuidePage variant="admin" />)
 
     const contents = screen.getByRole('navigation', { name: 'Isi panduan' })
 
-    expect(within(contents).getByRole('link', { name: 'Mendaftarkan profil Anda' })).toHaveAttribute('href', '#daftar')
+    expect(within(contents).getByRole('link', { name: 'Upload master list' })).toHaveAttribute('href', '#admin')
     expect(within(contents).getByRole('link', { name: 'Contoh file master list' })).toHaveAttribute('href', '#contoh-file')
     expect(document.getElementById('contoh-file')).toBe(section('Contoh file master list'))
   })
 
-  it('shows an example master list with the required columns marked', () => {
+  it('shows the sign-up flow with each "no" outcome in the admin guide', () => {
+    render(<GuidePage variant="admin" />)
+
+    const flow = within(section('Cara kerja aplikasi')).getByRole('list', { name: 'Alur pendaftaran' })
+    const steps = within(flow).getAllByRole('listitem')
+    const masterCheck = steps.find((step) => step.textContent?.includes('cocok dengan jemaat aktif'))!
+
+    expect(steps[0]).toHaveTextContent('Jemaat mengisi Registrasi')
+    expect(steps.at(-1)).toHaveTextContent('Status Aktif: profil tampil di Publik')
+    expect(masterCheck).toHaveTextContent('Ya ↓')
+    expect(masterCheck).toHaveTextContent('Tidak → "Tidak cocok dengan data jemaat". Tidak ada yang disimpan.')
+  })
+
+  it('keeps the sign-up flow out of the member guide', () => {
     render(<GuidePage />)
+
+    expect(screen.queryByRole('list', { name: 'Alur pendaftaran' })).not.toBeInTheDocument()
+  })
+
+  it('keeps the admin parts out of the member guide', () => {
+    render(<GuidePage />)
+
+    expect(screen.queryByRole('heading', { name: 'Upload master list' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Contoh file master list' })).not.toBeInTheDocument()
+  })
+
+  it('starts the admin guide with master list and profile as two actor cards', () => {
+    render(<GuidePage variant="admin" />)
+
+    const contents = within(screen.getByRole('navigation', { name: 'Isi panduan' })).getAllByRole('link')
+    const actors = within(section('Master list dan profil: apa bedanya?')).getAllByRole('heading', { level: 4 })
+
+    expect(contents.map((link) => link.textContent).slice(0, 3)).toEqual([
+      'Master list dan profil: apa bedanya?',
+      'Cara kerja aplikasi',
+      'Siapa bisa apa',
+    ])
+    expect(actors.map((heading) => heading.textContent)).toEqual(['Master list', 'Profil'])
+    expect(screen.getAllByText('Siapa melihat')).toHaveLength(2)
+  })
+
+  it('shows the upload steps in the admin guide', () => {
+    render(<GuidePage variant="admin" />)
+
+    expect(screen.getByRole('heading', { name: 'Panduan admin' })).toBeInTheDocument()
+    expect(within(section('Upload master list')).getAllByRole('listitem')[0]).toHaveTextContent('Klik Admin di menu')
+  })
+
+  it('shows an example master list with the required columns marked', () => {
+    render(<GuidePage variant="admin" />)
 
     const example = section('Contoh file master list')
     const required = within(example).getAllByText('wajib').map((badge) => badge.closest('td')?.textContent)
@@ -54,11 +102,11 @@ describe('GuidePage', () => {
 
     render(
       <LanguageProvider>
-        <GuidePage />
+        <GuidePage variant="admin" />
       </LanguageProvider>,
     )
 
-    expect(screen.getByRole('heading', { name: 'Register your profile' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Admin guide' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Example master list file' })).toBeInTheDocument()
   })
 })

@@ -15,6 +15,9 @@ param adminPassword string
 @secure()
 param resendApiKey string
 
+@description('Sender of the login code emails, e.g. "Profesi Jemaat <noreply@example.com>". The domain must be verified in Resend.')
+param resendFrom string
+
 param registryUsername string = ''
 
 @secure()
@@ -105,6 +108,10 @@ resource app 'Microsoft.App/containerApps@2024-03-01' = {
             {
               name: 'Resend__ApiKey'
               secretRef: 'resend-api-key'
+            }
+            {
+              name: 'Resend__From'
+              value: resendFrom
             }
           ]
           probes: isPlaceholder ? [] : [

@@ -37,7 +37,7 @@ describe('AdminPage', () => {
     await user.upload(await screen.findByLabelText(/File master list/), file)
     await user.click(screen.getByRole('button', { name: 'Upload' }))
 
-    expect(await screen.findByText('2 ditambah, 1 diubah, 1 dinonaktifkan')).toBeInTheDocument()
+    expect(await screen.findByText('2 ditambah, 1 diubah, 1 tidak ada lagi di file')).toBeInTheDocument()
     expect(screen.getByText('Baris 5: nomor telepon tidak valid')).toBeInTheDocument()
     const uploadCall = fetchMock.mock.calls.find(([url]) => url === '/api/admin/master-list')
     expect((uploadCall![1]!.body as FormData).get('file')).toBe(file)

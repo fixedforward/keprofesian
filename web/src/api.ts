@@ -1,3 +1,5 @@
+import type { Language } from './i18n/useLanguage'
+
 export interface ProfileLink {
   label: string
   url: string
@@ -29,14 +31,40 @@ export interface RegistrationRequest {
   hobby?: string
   links: ProfileLink[]
   consent: boolean
+  language: Language
 }
+
+export interface ProfileDetails {
+  company?: string
+  businessField: string
+  jobTitle?: string
+  address?: string
+  certification?: string
+  hobby?: string
+  links: ProfileLink[]
+}
+
+export interface MyProfile {
+  name: string
+  phone: string
+  email: string
+  company: string | null
+  businessField: string
+  jobTitle: string | null
+  address: string | null
+  certification: string | null
+  hobby: string | null
+  links: ProfileLink[]
+}
+
+export type Me = { role: 'Admin'; email: string } | { role: 'Member'; email: string; name: string }
 
 export interface AdminProfile {
   id: number
   name: string
   phone: string
   businessField: string
-  status: 'Active' | 'Removed'
+  status: 'Active' | 'Removed' | 'Pending'
 }
 
 export interface MasterListRowError {
@@ -97,6 +125,54 @@ export async function getCategories(): Promise<string[]> {
 export async function register(registration: RegistrationRequest): Promise<{ id: number }> {
   const response = await request('/api/registrations', sendJson('POST', registration))
   return response.json()
+}
+
+export async function verifyRegistration(id: number, code: string): Promise<void> {
+  await request(`/api/registrations/${id}/verify`, sendJson('POST', { code }))
+}
+
+export async function me(): Promise<Me | null> {
+  try {
+    const response = await request('/api/me')
+    return await response.json()
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 401) return null
+    throw error
+  }
+}
+
+export async function logout(): Promise<void> {
+  await request('/api/me/logout', { method: 'POST' })
+}
+
+export async function requestLoginCode(identifier: string, language: Language): Promise<void> {
+  await request('/api/members/login/code', sendJson('POST', { identifier, language }))
+}
+
+export async function memberLogin(identifier: string, code: string): Promise<void> {
+  await request('/api/members/login', sendJson('POST', { identifier, code }))
+}
+
+export async function getMyProfile(): Promise<MyProfile> {
+  const response = await request('/api/me/profile')
+  return response.json()
+}
+
+export async function updateMyProfile(details: ProfileDetails): Promise<MyProfile> {
+  const response = await request('/api/me/profile', sendJson('PUT', details))
+  return response.json()
+}
+
+export async function deleteMyProfile(): Promise<void> {
+  await request('/api/me/profile', { method: 'DELETE' })
+}
+
+export async function requestEmailChangeCode(newEmail: string, language: Language): Promise<void> {
+  await request('/api/me/email/code', sendJson('POST', { newEmail, language }))
+}
+
+export async function confirmEmailChange(code: string): Promise<void> {
+  await request('/api/me/email', sendJson('POST', { code }))
 }
 
 export async function adminLogin(email: string, password: string): Promise<void> {

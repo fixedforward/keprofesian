@@ -5,10 +5,20 @@ You need the .NET 10 SDK, Node 24 and Docker (e.g. Rancher Desktop).
 ```bash
 dotnet tool restore
 npm --prefix web install
+cp .env.example .env
 docker compose up -d db
 ```
 
 `docker compose up -d db` starts a local Postgres 17 on port 5432 (data in the `pgdata` volume).
+
+Members log in with an emailed code, also locally, so the API needs Resend. Without these settings it does not start.
+
+- Options 1 and 2 (`dotnet run`): user-secrets.
+  ```bash
+  dotnet user-secrets --project src/ProfesiJemaat.Api set "Resend:ApiKey" "re_..."
+  dotnet user-secrets --project src/ProfesiJemaat.Api set "Resend:From" "Profesi Jemaat <noreply@your-domain>"
+  ```
+- Option 3 (all in Docker): fill in `Resend__ApiKey` in `.env`. Docker compose reads every setting from `.env`; git ignores it.
 
 - **Option 1: one site** (the API serves the built React app):
   ```bash

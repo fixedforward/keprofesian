@@ -11,6 +11,7 @@ import {
   uploadMasterList,
 } from '../api'
 import type { AdminProfile, MasterListImportResult } from '../api'
+import { useAuth } from '../auth/useAuth'
 import type { Texts } from '../i18n/id'
 import { categoryText, useTexts } from '../i18n/useLanguage'
 
@@ -39,7 +40,7 @@ type Session =
   | { kind: 'loggedIn'; email: string }
 
 function isUnauthorized(error: unknown) {
-  return error instanceof ApiError && error.status === 401
+  return error instanceof ApiError && (error.status === 401 || error.status === 403)
 }
 
 function LoginForm({ onLoggedIn }: { onLoggedIn: (email: string) => void }) {
@@ -292,6 +293,7 @@ function AdminPanel({ email, onLoggedOut }: { email: string; onLoggedOut: () => 
 
 export function AdminPage() {
   const texts = useTexts()
+  const { refresh } = useAuth()
   const [session, setSession] = useState<Session>({ kind: 'loading' })
 
   useEffect(() => {
@@ -308,7 +310,15 @@ export function AdminPage() {
     }
   }, [])
 
-  const handleLoggedOut = useCallback(() => setSession({ kind: 'loggedOut' }), [])
+  const handleLoggedOut = useCallback(() => {
+    setSession({ kind: 'loggedOut' })
+    void refresh()
+  }, [refresh])
+
+  function handleLoggedIn(email: string) {
+    setSession({ kind: 'loggedIn', email })
+    void refresh()
+  }
 
   return (
     <section>
@@ -316,7 +326,7 @@ export function AdminPage() {
       {session.kind === 'loading' && <p className="muted">{texts.admin.loading}</p>}
       {session.kind === 'failed' && <ErrorAlert error="generic" />}
       {session.kind === 'loggedOut' && (
-        <LoginForm onLoggedIn={(email) => setSession({ kind: 'loggedIn', email })} />
+        <LoginForm onLoggedIn={handleLoggedIn} />
       )}
       {session.kind === 'loggedIn' && <AdminPanel email={session.email} onLoggedOut={handleLoggedOut} />}
     </section>

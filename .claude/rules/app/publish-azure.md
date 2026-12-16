@@ -4,6 +4,7 @@ One Docker container on Azure Container Apps (Consumption, scale to zero), data 
 
 1. **Neon**: create a free project in AWS Singapore (`ap-southeast-1`). In the dashboard open **Connect**, choose the **.NET** connection string, and keep `SSL Mode=Require` in it.
 2. **Settings**: copy `infra/settings.example.sh` to `infra/settings.sh` and fill it in. Git ignores `settings.sh`. A secret left empty is asked for when the script runs.
+   - `RESEND_API_KEY` and `RESEND_FROM` are required: without them the app does not start, because members log in with an emailed code.
 3. **Azure**: install the Azure CLI, run `az login`, then `./infra/setup.sh`.
    - It shows the subscription and asks before it changes anything.
    - With `GHCR_PUSH_TOKEN` set, it builds the image for `linux/amd64` on this Mac and pushes it to `ghcr.io`, so the real app runs at once. Azure pulls it with `GHCR_PULL_TOKEN` (`read:packages`).

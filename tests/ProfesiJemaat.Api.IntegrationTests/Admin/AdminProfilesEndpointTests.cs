@@ -14,7 +14,8 @@ public class AdminProfilesEndpointTests : IntegrationTest
     {
         await SeedAsync(
             TestData.Profile("Andi Wijaya", "6281200000001"),
-            TestData.Profile("Budi Santoso", "6281200000002", status: ProfileStatus.Removed));
+            TestData.Profile("Budi Santoso", "6281200000002", status: ProfileStatus.Removed),
+            TestData.Profile("Citra Lestari", "6281200000003", status: ProfileStatus.Pending));
         await Factory.LoginAsAdminAsync(Client);
 
         var response = await Client.GetAsync("/api/admin/profiles");
@@ -24,9 +25,10 @@ public class AdminProfilesEndpointTests : IntegrationTest
         var statusByName = json.EnumerateArray().ToDictionary(
             profile => profile.GetProperty("name").GetString()!,
             profile => profile.GetProperty("status").GetString());
-        Assert.Equal(2, statusByName.Count);
+        Assert.Equal(3, statusByName.Count);
         Assert.Equal("Active", statusByName["Andi Wijaya"]);
         Assert.Equal("Removed", statusByName["Budi Santoso"]);
+        Assert.Equal("Pending", statusByName["Citra Lestari"]);
     }
 
     [Fact]
