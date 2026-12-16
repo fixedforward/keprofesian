@@ -1,4 +1,5 @@
 import { useTexts } from '../i18n/useLanguage'
+import { RichText } from '../RichText'
 import type { Texts } from '../i18n/id'
 
 const exampleColumns = ['A', 'B', 'C', 'D', 'E']
@@ -12,10 +13,6 @@ const exampleRows: string[][] = [
   ['2', 'Maria Wijaya', '+62 813 1111 2222', 'Dokter gigi', 'Memasak'],
   ['3', 'Yohanes Pratama', '85712345678', 'Arsitek', '-'],
 ]
-
-function RichText({ text }: { text: string }) {
-  return text.split('**').map((part, index) => (index % 2 === 1 ? <strong key={index}>{part}</strong> : part))
-}
 
 function ExampleSheet() {
   const texts = useTexts()

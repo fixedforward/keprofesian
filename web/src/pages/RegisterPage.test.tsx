@@ -68,7 +68,16 @@ describe('RegisterPage', () => {
     renderPage()
 
     expect(screen.getByLabelText(/^Telepon/)).toHaveAccessibleDescription(/memastikan bahwa Anda anggota jemaat/)
-    expect(screen.getByLabelText(/^Email/)).toHaveAccessibleDescription(/login nanti, agar Anda bisa mengubah profil/)
+    expect(screen.getByLabelText(/^Email/)).toHaveAccessibleDescription(/Pakai email asli/)
+  })
+
+  it('tells visitors they must be a GPIB Filadelfia member and use a real email', () => {
+    renderPage()
+
+    const notice = screen.getByRole('complementary', { name: 'Sebelum mendaftar' })
+
+    expect(notice).toHaveTextContent('Anda harus sudah terdaftar sebagai jemaat GPIB Filadelfia.')
+    expect(notice).toHaveTextContent('Pakai email asli yang bisa Anda buka.')
   })
 
   it('asks for the emailed code after a 201 and sends the form with the language', async () => {

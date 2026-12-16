@@ -632,3 +632,22 @@ tr:last-child td {
     left: 50%;
   }
 }
+
+.notice {
+  max-width: 560px;
+  margin: 0 0 1rem;
+  padding: 0.75rem 1rem;
+  border-left: 4px solid var(--accent);
+  border-radius: 8px;
+  background: var(--accent-soft);
+}
+
+.notice-title {
+  margin: 0 0 0.35rem;
+  font-weight: 600;
+}
+
+.notice ul {
+  margin: 0;
+  padding-left: 1.2rem;
+}

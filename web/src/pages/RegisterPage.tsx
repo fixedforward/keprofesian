@@ -8,6 +8,7 @@ import { CodeForm } from '../CodeForm'
 import { errorText } from '../errorText'
 import { useLanguage, useTexts } from '../i18n/useLanguage'
 import type { Language } from '../i18n/useLanguage'
+import { RichText } from '../RichText'
 import { emptyProfileFields, toProfileDetails } from '../profileDetails'
 import type { ProfileFieldsState } from '../profileDetails'
 import { Field, ProfileFields } from '../ProfileFields'
@@ -108,6 +109,18 @@ export function RegisterPage() {
   return (
     <section>
       <h2>{texts.register.title}</h2>
+      <aside className="notice" aria-labelledby="register-notice-title">
+        <p id="register-notice-title" className="notice-title">
+          {texts.register.noticeTitle}
+        </p>
+        <ul>
+          {texts.register.notice.map((line) => (
+            <li key={line}>
+              <RichText text={line} />
+            </li>
+          ))}
+        </ul>
+      </aside>
       <form className="form" onSubmit={handleSubmit}>
         <Field label={texts.register.name} required>
           {(props) => <input {...props} required value={form.name} onChange={(e) => setText('name', e.target.value)} />}
