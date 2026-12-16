@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { searchProfiles } from '../api'
 import type { ProfileCard } from '../api'
+import { categoryText, useTexts } from '../i18n/useLanguage'
 import { useCategories } from '../useCategories'
 
 const searchDelayMs = 250
@@ -19,13 +20,14 @@ function isWebLink(url: string) {
 }
 
 function ProfileCardView({ profile }: { profile: ProfileCard }) {
+  const texts = useTexts()
   const links = profile.links.filter((link) => isWebLink(link.url))
 
   return (
     <article className="card">
       <div className="card-head">
         <div className="initials">{initials(profile.name)}</div>
-        <span className="tag">{profile.businessField}</span>
+        <span className="tag">{categoryText(texts, profile.businessField)}</span>
       </div>
       <h3>{profile.name}</h3>
       {profile.company && <p className="company">{profile.company}</p>}
@@ -33,8 +35,8 @@ function ProfileCardView({ profile }: { profile: ProfileCard }) {
       {profile.address && <p className="muted">{profile.address}</p>}
       <p>{profile.phone}</p>
       {profile.email && <p>{profile.email}</p>}
-      {profile.certification && <p className="muted">Sertifikasi: {profile.certification}</p>}
-      {profile.hobby && <p className="muted">Hobby: {profile.hobby}</p>}
+      {profile.certification && <p className="muted">{texts.directory.certification(profile.certification)}</p>}
+      {profile.hobby && <p className="muted">{texts.directory.hobby(profile.hobby)}</p>}
       {links.length > 0 && (
         <p className="links">
           {links.map((link) => (
@@ -49,6 +51,7 @@ function ProfileCardView({ profile }: { profile: ProfileCard }) {
 }
 
 export function DirectoryPage() {
+  const texts = useTexts()
   const categories = useCategories()
   const [query, setQuery] = useState('')
   const [searchTerm, setSearchTerm] = useState('')
@@ -79,26 +82,26 @@ export function DirectoryPage() {
 
   return (
     <section>
-      <h2>Cari profesi jemaat</h2>
+      <h2>{texts.directory.title}</h2>
       <div className="toolbar">
         <input
           type="search"
-          aria-label="Cari"
-          placeholder="Cari nama, pekerjaan, alamat..."
+          aria-label={texts.directory.search}
+          placeholder={texts.directory.searchPlaceholder}
           value={query}
           onChange={(event) => setQuery(event.target.value)}
         />
-        <select aria-label="Kategori" value={category} onChange={(event) => setCategory(event.target.value)}>
-          <option value="">Semua kategori</option>
+        <select aria-label={texts.directory.category} value={category} onChange={(event) => setCategory(event.target.value)}>
+          <option value="">{texts.directory.allCategories}</option>
           {categories.map((name) => (
             <option key={name} value={name}>
-              {name}
+              {categoryText(texts, name)}
             </option>
           ))}
         </select>
       </div>
-      {failed && <p role="alert" className="alert alert-error">Terjadi kesalahan. Coba lagi.</p>}
-      {profiles !== null && profiles.length === 0 && !failed && <p className="muted">Belum ada profil.</p>}
+      {failed && <p role="alert" className="alert alert-error">{texts.genericError}</p>}
+      {profiles !== null && profiles.length === 0 && !failed && <p className="muted">{texts.noProfiles}</p>}
       {profiles !== null && profiles.length > 0 && (
         <div className="grid">
           {profiles.map((profile) => (

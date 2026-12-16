@@ -3,15 +3,9 @@ import type { FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { ApiError, register } from '../api'
 import type { ProfileLink, RegistrationRequest } from '../api'
+import { categoryText, useTexts } from '../i18n/useLanguage'
+import type { Texts } from '../i18n/id'
 import { useCategories } from '../useCategories'
-
-const genericError = 'Terjadi kesalahan. Coba lagi.'
-
-const errorTexts: Record<string, string> = {
-  no_master_match: 'Nomor telepon dan nama tidak cocok dengan data jemaat. Hubungi sekretariat gereja.',
-  already_registered: 'Nomor ini sudah terdaftar.',
-  invalid_phone: 'Nomor telepon tidak valid.',
-}
 
 interface FormState {
   name: string
@@ -66,8 +60,8 @@ function toRequest(form: FormState): RegistrationRequest {
   }
 }
 
-function errorText(error: unknown) {
-  return (error instanceof ApiError && error.code && errorTexts[error.code]) || genericError
+function errorText(texts: Texts, error: unknown) {
+  return (error instanceof ApiError && error.code && texts.register.errors[error.code]) || texts.genericError
 }
 
 interface FieldProps {
@@ -98,10 +92,11 @@ function Field({ label, required, hint, children }: FieldProps) {
 }
 
 export function RegisterPage() {
+  const texts = useTexts()
   const categories = useCategories()
   const [form, setForm] = useState<FormState>(emptyForm)
   const [submitting, setSubmitting] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useState<unknown>(null)
   const [registered, setRegistered] = useState(false)
 
   function setText(field: TextField, value: string) {
@@ -131,7 +126,7 @@ export function RegisterPage() {
       await register(toRequest(form))
       setRegistered(true)
     } catch (caught) {
-      setError(errorText(caught))
+      setError(caught)
     } finally {
       setSubmitting(false)
     }
@@ -140,12 +135,12 @@ export function RegisterPage() {
   if (registered) {
     return (
       <section>
-        <h2>Daftarkan profil profesi</h2>
+        <h2>{texts.register.title}</h2>
         <p role="status" className="alert alert-success">
-          Pendaftaran berhasil.
+          {texts.register.success}
         </p>
         <p>
-          <Link to="/">Lihat direktori</Link>
+          <Link to="/">{texts.register.viewDirectory}</Link>
         </p>
       </section>
     )
@@ -153,75 +148,75 @@ export function RegisterPage() {
 
   return (
     <section>
-      <h2>Daftarkan profil profesi</h2>
+      <h2>{texts.register.title}</h2>
       <form className="form" onSubmit={handleSubmit}>
-        <Field label="Nama" required>
+        <Field label={texts.register.name} required>
           {(props) => <input {...props} required value={form.name} onChange={(e) => setText('name', e.target.value)} />}
         </Field>
-        <Field label="Telepon" required hint="Gunakan nomor yang terdaftar di data jemaat.">
+        <Field label={texts.register.phone} required hint={texts.register.phoneHint}>
           {(props) => (
             <input {...props} type="tel" required value={form.phone} onChange={(e) => setText('phone', e.target.value)} />
           )}
         </Field>
-        <Field label="Email">
+        <Field label={texts.register.email}>
           {(props) => (
             <input {...props} type="email" value={form.email} onChange={(e) => setText('email', e.target.value)} />
           )}
         </Field>
-        <Field label="Perusahaan/Toko">
+        <Field label={texts.register.company}>
           {(props) => <input {...props} value={form.company} onChange={(e) => setText('company', e.target.value)} />}
         </Field>
-        <Field label="Bidang usaha" required>
+        <Field label={texts.register.businessField} required>
           {(props) => (
             <select {...props} required value={form.businessField} onChange={(e) => setText('businessField', e.target.value)}>
-              <option value="">Pilih bidang usaha</option>
+              <option value="">{texts.register.chooseBusinessField}</option>
               {categories.map((name) => (
                 <option key={name} value={name}>
-                  {name}
+                  {categoryText(texts, name)}
                 </option>
               ))}
             </select>
           )}
         </Field>
-        <Field label="Jabatan">
+        <Field label={texts.register.jobTitle}>
           {(props) => <input {...props} value={form.jobTitle} onChange={(e) => setText('jobTitle', e.target.value)} />}
         </Field>
-        <Field label="Alamat lengkap">
+        <Field label={texts.register.address}>
           {(props) => <textarea {...props} rows={3} value={form.address} onChange={(e) => setText('address', e.target.value)} />}
         </Field>
-        <Field label="Sertifikasi profesi">
+        <Field label={texts.register.certification}>
           {(props) => (
             <input {...props} value={form.certification} onChange={(e) => setText('certification', e.target.value)} />
           )}
         </Field>
-        <Field label="Hobby">
+        <Field label={texts.register.hobby}>
           {(props) => <input {...props} value={form.hobby} onChange={(e) => setText('hobby', e.target.value)} />}
         </Field>
 
         <fieldset className="links-fieldset">
-          <legend>Web / IG / FB</legend>
+          <legend>{texts.register.links}</legend>
           {form.links.map((link, index) => (
             <div className="link-row" key={index}>
               <input
-                aria-label={`Label link ${index + 1}`}
-                placeholder="Web / Instagram / Facebook"
+                aria-label={texts.register.linkLabel(index + 1)}
+                placeholder={texts.register.linkLabelPlaceholder}
                 value={link.label}
                 onChange={(e) => setLink(index, { label: e.target.value })}
               />
               <input
-                aria-label={`URL link ${index + 1}`}
+                aria-label={texts.register.linkUrl(index + 1)}
                 type="url"
                 placeholder="https://..."
                 value={link.url}
                 onChange={(e) => setLink(index, { url: e.target.value })}
               />
               <button type="button" className="button-secondary" onClick={() => removeLink(index)}>
-                Hapus link
+                {texts.register.removeLink}
               </button>
             </div>
           ))}
           <button type="button" className="button-secondary" onClick={addLink}>
-            Tambah link
+            {texts.register.addLink}
           </button>
         </fieldset>
 
@@ -231,16 +226,16 @@ export function RegisterPage() {
             checked={form.consent}
             onChange={(e) => setForm((current) => ({ ...current, consent: e.target.checked }))}
           />
-          <span>Saya setuju data profil, termasuk alamat lengkap, telepon, dan email, tampil di direktori publik.</span>
+          <span>{texts.register.consent}</span>
         </label>
 
-        {error && (
+        {error !== null && (
           <p role="alert" className="alert alert-error">
-            {error}
+            {errorText(texts, error)}
           </p>
         )}
         <button type="submit" disabled={!form.consent || submitting}>
-          Kirim
+          {texts.register.submit}
         </button>
       </form>
     </section>

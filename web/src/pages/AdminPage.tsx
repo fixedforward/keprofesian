@@ -10,18 +10,23 @@ import {
   uploadMasterList,
 } from '../api'
 import type { AdminProfile, MasterListImportResult } from '../api'
+import type { Texts } from '../i18n/id'
+import { categoryText, useTexts } from '../i18n/useLanguage'
 
-const genericError = 'Terjadi kesalahan. Coba lagi.'
+type AdminError = 'generic' | 'wrongLogin' | 'invalidMasterList'
 
-const rowErrorTexts: Record<string, string> = {
-  invalid_phone: 'nomor telepon tidak valid',
-  missing_name: 'nama kosong',
-  duplicate_phone: 'nomor telepon dobel',
+function adminErrorText(texts: Texts, error: AdminError) {
+  return error === 'generic' ? texts.genericError : texts.admin[error]
 }
 
-const statusTexts: Record<AdminProfile['status'], string> = {
-  Active: 'Aktif',
-  Removed: 'Dihapus',
+function ErrorAlert({ error }: { error: AdminError | null }) {
+  const texts = useTexts()
+  if (error === null) return null
+  return (
+    <p role="alert" className="alert alert-error">
+      {adminErrorText(texts, error)}
+    </p>
+  )
 }
 
 type Session =
@@ -35,9 +40,10 @@ function isUnauthorized(error: unknown) {
 }
 
 function LoginForm({ onLoggedIn }: { onLoggedIn: (email: string) => void }) {
+  const texts = useTexts()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useState<AdminError | null>(null)
   const [submitting, setSubmitting] = useState(false)
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -48,7 +54,7 @@ function LoginForm({ onLoggedIn }: { onLoggedIn: (email: string) => void }) {
       await adminLogin(email, password)
       onLoggedIn(email)
     } catch (caught) {
-      setError(isUnauthorized(caught) ? 'Email atau password salah.' : genericError)
+      setError(isUnauthorized(caught) ? 'wrongLogin' : 'generic')
       setSubmitting(false)
     }
   }
@@ -56,11 +62,11 @@ function LoginForm({ onLoggedIn }: { onLoggedIn: (email: string) => void }) {
   return (
     <form className="form" onSubmit={handleSubmit}>
       <div className="field">
-        <label htmlFor="admin-email">Email</label>
+        <label htmlFor="admin-email">{texts.admin.email}</label>
         <input id="admin-email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
       </div>
       <div className="field">
-        <label htmlFor="admin-password">Password</label>
+        <label htmlFor="admin-password">{texts.admin.password}</label>
         <input
           id="admin-password"
           type="password"
@@ -69,22 +75,19 @@ function LoginForm({ onLoggedIn }: { onLoggedIn: (email: string) => void }) {
           onChange={(e) => setPassword(e.target.value)}
         />
       </div>
-      {error && (
-        <p role="alert" className="alert alert-error">
-          {error}
-        </p>
-      )}
+      <ErrorAlert error={error} />
       <button type="submit" disabled={submitting}>
-        Login
+        {texts.admin.login}
       </button>
     </form>
   )
 }
 
 function MasterListUpload({ onUnauthorized }: { onUnauthorized: () => void }) {
+  const texts = useTexts()
   const [file, setFile] = useState<File | null>(null)
   const [result, setResult] = useState<MasterListImportResult | null>(null)
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useState<AdminError | null>(null)
   const [uploading, setUploading] = useState(false)
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -100,9 +103,7 @@ function MasterListUpload({ onUnauthorized }: { onUnauthorized: () => void }) {
         onUnauthorized()
       } else {
         setError(
-          caught instanceof ApiError && caught.code === 'invalid_master_list'
-            ? 'File bukan master list yang valid.'
-            : genericError,
+          caught instanceof ApiError && caught.code === 'invalid_master_list' ? 'invalidMasterList' : 'generic',
         )
       }
     } finally {
@@ -112,10 +113,10 @@ function MasterListUpload({ onUnauthorized }: { onUnauthorized: () => void }) {
 
   return (
     <section>
-      <h3>Upload master list</h3>
+      <h3>{texts.admin.uploadTitle}</h3>
       <form className="form" onSubmit={handleSubmit}>
         <div className="field">
-          <label htmlFor="master-list-file">File master list (.xlsx)</label>
+          <label htmlFor="master-list-file">{texts.admin.file}</label>
           <input
             id="master-list-file"
             type="file"
@@ -124,24 +125,18 @@ function MasterListUpload({ onUnauthorized }: { onUnauthorized: () => void }) {
           />
         </div>
         <button type="submit" disabled={file === null || uploading}>
-          Upload
+          {texts.admin.upload}
         </button>
       </form>
-      {error && (
-        <p role="alert" className="alert alert-error">
-          {error}
-        </p>
-      )}
+      <ErrorAlert error={error} />
       {result && (
         <div role="status" className="alert alert-success">
-          <p>
-            {result.added} ditambah, {result.updated} diubah, {result.deactivated} dinonaktifkan
-          </p>
+          <p>{texts.admin.importSummary(result)}</p>
           {result.errors.length > 0 && (
             <ul>
               {result.errors.map((rowError) => (
                 <li key={`${rowError.row}-${rowError.reason}`}>
-                  Baris {rowError.row}: {rowErrorTexts[rowError.reason] ?? rowError.reason}
+                  {texts.admin.rowError(rowError.row, texts.admin.rowErrors[rowError.reason] ?? rowError.reason)}
                 </li>
               ))}
             </ul>
@@ -153,8 +148,9 @@ function MasterListUpload({ onUnauthorized }: { onUnauthorized: () => void }) {
 }
 
 function ProfileList({ onUnauthorized }: { onUnauthorized: () => void }) {
+  const texts = useTexts()
   const [profiles, setProfiles] = useState<AdminProfile[] | null>(null)
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useState<AdminError | null>(null)
   const [reloadCount, setReloadCount] = useState(0)
 
   const fail = useCallback(
@@ -162,7 +158,7 @@ function ProfileList({ onUnauthorized }: { onUnauthorized: () => void }) {
       if (isUnauthorized(caught)) {
         onUnauthorized()
       } else {
-        setError(genericError)
+        setError('generic')
       }
     },
     [onUnauthorized],
@@ -185,7 +181,7 @@ function ProfileList({ onUnauthorized }: { onUnauthorized: () => void }) {
   }, [reloadCount, fail])
 
   async function handleRemove(profile: AdminProfile) {
-    if (!window.confirm(`Hapus profil ${profile.name}?`)) return
+    if (!window.confirm(texts.admin.confirmRemove(profile.name))) return
     try {
       await removeProfile(profile.id)
       setReloadCount((count) => count + 1)
@@ -196,22 +192,18 @@ function ProfileList({ onUnauthorized }: { onUnauthorized: () => void }) {
 
   return (
     <section>
-      <h3>Profil</h3>
-      {error && (
-        <p role="alert" className="alert alert-error">
-          {error}
-        </p>
-      )}
-      {profiles !== null && profiles.length === 0 && <p className="muted">Belum ada profil.</p>}
+      <h3>{texts.admin.profiles}</h3>
+      <ErrorAlert error={error} />
+      {profiles !== null && profiles.length === 0 && <p className="muted">{texts.noProfiles}</p>}
       {profiles !== null && profiles.length > 0 && (
         <div className="table-wrap">
           <table>
             <thead>
               <tr>
-                <th>Nama</th>
-                <th>Telepon</th>
-                <th>Kategori</th>
-                <th>Status</th>
+                <th>{texts.admin.name}</th>
+                <th>{texts.admin.phone}</th>
+                <th>{texts.admin.category}</th>
+                <th>{texts.admin.status}</th>
                 <th></th>
               </tr>
             </thead>
@@ -220,12 +212,12 @@ function ProfileList({ onUnauthorized }: { onUnauthorized: () => void }) {
                 <tr key={profile.id}>
                   <td>{profile.name}</td>
                   <td>{profile.phone}</td>
-                  <td>{profile.businessField}</td>
-                  <td>{statusTexts[profile.status] ?? profile.status}</td>
+                  <td>{categoryText(texts, profile.businessField)}</td>
+                  <td>{texts.admin.statuses[profile.status] ?? profile.status}</td>
                   <td>
                     {profile.status === 'Active' && (
                       <button type="button" className="button-danger" onClick={() => handleRemove(profile)}>
-                        Hapus
+                        {texts.admin.remove}
                       </button>
                     )}
                   </td>
@@ -240,7 +232,8 @@ function ProfileList({ onUnauthorized }: { onUnauthorized: () => void }) {
 }
 
 function AdminPanel({ email, onLoggedOut }: { email: string; onLoggedOut: () => void }) {
-  const [error, setError] = useState<string | null>(null)
+  const texts = useTexts()
+  const [error, setError] = useState<AdminError | null>(null)
 
   async function handleLogout() {
     try {
@@ -250,7 +243,7 @@ function AdminPanel({ email, onLoggedOut }: { email: string; onLoggedOut: () => 
       if (isUnauthorized(caught)) {
         onLoggedOut()
       } else {
-        setError(genericError)
+        setError('generic')
       }
     }
   }
@@ -258,16 +251,12 @@ function AdminPanel({ email, onLoggedOut }: { email: string; onLoggedOut: () => 
   return (
     <div className="admin-panel">
       <div className="admin-bar">
-        <span className="muted">Masuk sebagai {email}</span>
+        <span className="muted">{texts.admin.loggedInAs(email)}</span>
         <button type="button" className="button-secondary" onClick={handleLogout}>
-          Logout
+          {texts.admin.logout}
         </button>
       </div>
-      {error && (
-        <p role="alert" className="alert alert-error">
-          {error}
-        </p>
-      )}
+      <ErrorAlert error={error} />
       <MasterListUpload onUnauthorized={onLoggedOut} />
       <ProfileList onUnauthorized={onLoggedOut} />
     </div>
@@ -275,6 +264,7 @@ function AdminPanel({ email, onLoggedOut }: { email: string; onLoggedOut: () => 
 }
 
 export function AdminPage() {
+  const texts = useTexts()
   const [session, setSession] = useState<Session>({ kind: 'loading' })
 
   useEffect(() => {
@@ -295,13 +285,9 @@ export function AdminPage() {
 
   return (
     <section>
-      <h2>Admin</h2>
-      {session.kind === 'loading' && <p className="muted">Memuat...</p>}
-      {session.kind === 'failed' && (
-        <p role="alert" className="alert alert-error">
-          {genericError}
-        </p>
-      )}
+      <h2>{texts.admin.title}</h2>
+      {session.kind === 'loading' && <p className="muted">{texts.admin.loading}</p>}
+      {session.kind === 'failed' && <ErrorAlert error="generic" />}
       {session.kind === 'loggedOut' && (
         <LoginForm onLoggedIn={(email) => setSession({ kind: 'loggedIn', email })} />
       )}
