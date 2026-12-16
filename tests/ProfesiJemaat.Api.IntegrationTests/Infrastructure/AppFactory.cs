@@ -18,7 +18,7 @@ public sealed class AppFactory : WebApplicationFactory<Program>
     public const string AdminEmail = "admin@test.local";
     public const string AdminPassword = "Test-Only-Admin-Pw-1";
 
-    private static readonly PostgreSqlContainer Container = new PostgreSqlBuilder("postgres:17-alpine").Build();
+    private static readonly PostgreSqlContainer Container = new PostgreSqlBuilder("public.ecr.aws/docker/library/postgres:17-alpine").Build();
     private static readonly SemaphoreSlim ContainerLock = new(1, 1);
     private static bool _containerStarted;
 
