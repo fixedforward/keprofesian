@@ -24,6 +24,8 @@ jobs:
           cache: npm
           cache-dependency-path: web/package-lock.json
       - run: dotnet test
+        env:
+          TESTCONTAINERS_RYUK_DISABLED: "true"
       - run: npm ci
         working-directory: web
       - run: npm test -- --run
