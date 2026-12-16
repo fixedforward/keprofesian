@@ -1,6 +1,6 @@
 # The build stages run on the build machine's own CPU ($BUILDPLATFORM) and only produce output for the
 # target. .NET crashes under QEMU emulation, e.g. in an amd64 build on an Apple silicon Mac.
-FROM --platform=$BUILDPLATFORM node:24-alpine AS web
+FROM --platform=$BUILDPLATFORM public.ecr.aws/docker/library/node:24-alpine AS web
 WORKDIR /src/web
 COPY web/package.json web/package-lock.json ./
 RUN npm ci
