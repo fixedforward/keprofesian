@@ -23,6 +23,7 @@ function renderPage(registration: () => Response = () => json({ id: 1 }, 201)) {
 async function fillRequiredFields(user: ReturnType<typeof userEvent.setup>) {
   await user.type(screen.getByLabelText(/^Nama/), 'Budi Santoso')
   await user.type(screen.getByLabelText(/^Telepon/), '081200000001')
+  await user.type(screen.getByLabelText(/^Email/), 'budi@example.test')
   await user.selectOptions(await screen.findByLabelText(/^Bidang usaha/), 'Pendidikan')
 }
 
@@ -38,6 +39,26 @@ describe('RegisterPage', () => {
     await user.click(screen.getByLabelText(consentLabel))
 
     expect(submit).toBeEnabled()
+  })
+
+  it('does not send the form without an email', async () => {
+    const { fetchMock, user } = renderPage()
+    await user.type(screen.getByLabelText(/^Nama/), 'Budi Santoso')
+    await user.type(screen.getByLabelText(/^Telepon/), '081200000001')
+    await user.selectOptions(await screen.findByLabelText(/^Bidang usaha/), 'Pendidikan')
+    await user.click(screen.getByLabelText(consentLabel))
+
+    await user.click(screen.getByRole('button', { name: 'Kirim' }))
+
+    expect(screen.getByLabelText(/^Email/)).toBeInvalid()
+    expect(fetchMock.mock.calls.some(([url]) => url === '/api/registrations')).toBe(false)
+  })
+
+  it('explains why phone and email are required', () => {
+    renderPage()
+
+    expect(screen.getByLabelText(/^Telepon/)).toHaveAccessibleDescription(/memastikan bahwa Anda anggota jemaat/)
+    expect(screen.getByLabelText(/^Email/)).toHaveAccessibleDescription(/login nanti, agar Anda bisa mengubah profil/)
   })
 
   it('shows the success text and a link to the directory after a 201', async () => {
@@ -56,6 +77,7 @@ describe('RegisterPage', () => {
     expect(JSON.parse(registrationCall![1]!.body as string)).toEqual({
       name: 'Budi Santoso',
       phone: '081200000001',
+      email: 'budi@example.test',
       businessField: 'Pendidikan',
       links: [{ label: 'Instagram', url: 'https://instagram.com/budi.test' }],
       consent: true,

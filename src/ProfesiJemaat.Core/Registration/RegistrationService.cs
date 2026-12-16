@@ -42,7 +42,7 @@ public sealed class RegistrationService(AppDbContext db) : IRegistrationService
             MasterMemberId = master.Id,
             Name = request.Name.Trim(),
             PhoneNormalized = phone,
-            Email = request.Email.TrimToNull(),
+            Email = request.Email.Trim(),
             Company = request.Company.TrimToNull(),
             BusinessField = request.BusinessField,
             JobTitle = request.JobTitle.TrimToNull(),

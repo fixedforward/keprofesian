@@ -182,6 +182,7 @@ namespace ProfesiJemaat.Core.Data.Migrations
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Email")
+                        .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<string>("Hobby")

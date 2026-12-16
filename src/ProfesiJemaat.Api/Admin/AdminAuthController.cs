@@ -24,6 +24,22 @@ public sealed class AdminAuthController(IAdminService adminService) : Controller
         return NoContent();
     }
 
+    [AllowAnonymous]
+    [HttpPost("dev-login")]
+    public async Task<IActionResult> DevLoginAsync(
+        [FromServices] IWebHostEnvironment environment,
+        [FromServices] IConfiguration configuration,
+        CancellationToken cancellationToken)
+    {
+        if (!environment.IsDevelopment())
+        {
+            return NotFound();
+        }
+
+        var request = new LoginRequest(configuration["Admin:Email"] ?? string.Empty, configuration["Admin:Password"] ?? string.Empty);
+        return await LoginAsync(request, cancellationToken);
+    }
+
     [Authorize]
     [HttpPost("logout")]
     public async Task<IActionResult> LogoutAsync()

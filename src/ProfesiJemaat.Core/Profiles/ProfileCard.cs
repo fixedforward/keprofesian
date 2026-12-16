@@ -8,7 +8,7 @@ public sealed record ProfileCard(
     string? JobTitle,
     string? Address,
     string Phone,
-    string? Email,
+    string Email,
     string? Hobby,
     string? Certification,
     IReadOnlyList<ProfileLinkCard> Links);

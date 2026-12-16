@@ -46,7 +46,7 @@ function toRequest(form: FormState): RegistrationRequest {
   return {
     name: form.name.trim(),
     phone: form.phone.trim(),
-    email: optional(form.email),
+    email: form.email.trim(),
     company: optional(form.company),
     businessField: form.businessField,
     jobTitle: optional(form.jobTitle),
@@ -158,9 +158,9 @@ export function RegisterPage() {
             <input {...props} type="tel" required value={form.phone} onChange={(e) => setText('phone', e.target.value)} />
           )}
         </Field>
-        <Field label={texts.register.email}>
+        <Field label={texts.register.email} required hint={texts.register.emailHint}>
           {(props) => (
-            <input {...props} type="email" value={form.email} onChange={(e) => setText('email', e.target.value)} />
+            <input {...props} type="email" required value={form.email} onChange={(e) => setText('email', e.target.value)} />
           )}
         </Field>
         <Field label={texts.register.company}>

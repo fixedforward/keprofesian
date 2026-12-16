@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import {
+  adminDevLogin,
   adminLogin,
   adminLogout,
   adminMe,
@@ -12,6 +13,8 @@ import {
 import type { AdminProfile, MasterListImportResult } from '../api'
 import type { Texts } from '../i18n/id'
 import { categoryText, useTexts } from '../i18n/useLanguage'
+
+const showDevLogin = import.meta.env.DEV || import.meta.env.VITE_DEV_LOGIN === 'true'
 
 type AdminError = 'generic' | 'wrongLogin' | 'invalidMasterList'
 
@@ -59,6 +62,18 @@ function LoginForm({ onLoggedIn }: { onLoggedIn: (email: string) => void }) {
     }
   }
 
+  async function handleDevLogin() {
+    setSubmitting(true)
+    setError(null)
+    try {
+      await adminDevLogin()
+      onLoggedIn((await adminMe()).email)
+    } catch {
+      setError('generic')
+      setSubmitting(false)
+    }
+  }
+
   return (
     <form className="form" onSubmit={handleSubmit}>
       <div className="field">
@@ -79,6 +94,11 @@ function LoginForm({ onLoggedIn }: { onLoggedIn: (email: string) => void }) {
       <button type="submit" disabled={submitting}>
         {texts.admin.login}
       </button>
+      {showDevLogin && (
+        <button type="button" className="button-secondary" disabled={submitting} onClick={handleDevLogin}>
+          {texts.admin.devLogin}
+        </button>
+      )}
     </form>
   )
 }
@@ -258,6 +278,13 @@ function AdminPanel({ email, onLoggedOut }: { email: string; onLoggedOut: () => 
       </div>
       <ErrorAlert error={error} />
       <MasterListUpload onUnauthorized={onLoggedOut} />
+      <section>
+        <h3>{texts.admin.sampleTitle}</h3>
+        <p className="muted">{texts.admin.sampleText}</p>
+        <a className="button-link button-secondary" href="/api/admin/master-list/sample" download>
+          {texts.admin.downloadSample}
+        </a>
+      </section>
       <ProfileList onUnauthorized={onLoggedOut} />
     </div>
   )

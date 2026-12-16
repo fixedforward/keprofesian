@@ -27,7 +27,7 @@ const sari: ProfileCard = {
   jobTitle: 'Pemilik katering',
   address: null,
   phone: '+6281200000002',
-  email: null,
+  email: '',
   hobby: null,
   certification: null,
   links: [],

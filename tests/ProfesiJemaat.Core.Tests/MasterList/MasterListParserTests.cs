@@ -1,6 +1,5 @@
 using System.Text;
 using ProfesiJemaat.Core.MasterList;
-using ProfesiJemaat.TestSupport;
 
 namespace ProfesiJemaat.Core.Tests.MasterList;
 
@@ -9,9 +8,9 @@ public class MasterListParserTests
     [Fact]
     public void Parse_HeaderBelowTitleRow_ReadsAllRows()
     {
-        using var xlsx = TestWorkbook.Build(
-            TestWorkbook.Row("Fake Person One", "081200000001", sekpel: 4, age: 50, address: "Fake Street 1"),
-            TestWorkbook.Row("Fake Person Two", "081200000002"));
+        using var xlsx = MasterListWorkbook.Build(
+            MasterListWorkbook.Row("Fake Person One", "081200000001", sekpel: 4, age: 50, address: "Fake Street 1"),
+            MasterListWorkbook.Row("Fake Person Two", "081200000002"));
 
         var result = MasterListParser.Parse(xlsx);
 
@@ -29,7 +28,7 @@ public class MasterListParserTests
     [Fact]
     public void Parse_PhoneStoredAsNumber_NormalizesPhone()
     {
-        using var xlsx = TestWorkbook.Build(TestWorkbook.Row("Fake Person One", 8119990001L));
+        using var xlsx = MasterListWorkbook.Build(MasterListWorkbook.Row("Fake Person One", 8119990001L));
 
         var result = MasterListParser.Parse(xlsx);
 
@@ -40,10 +39,10 @@ public class MasterListParserTests
     [Fact]
     public void Parse_YaTidakEmpty_MapsHasBusiness()
     {
-        using var xlsx = TestWorkbook.Build(
-            TestWorkbook.Row("Fake Person One", "081200000001", hasBusiness: "Ya"),
-            TestWorkbook.Row("Fake Person Two", "081200000002", hasBusiness: "Tidak"),
-            TestWorkbook.Row("Fake Person Three", "081200000003", hasBusiness: null));
+        using var xlsx = MasterListWorkbook.Build(
+            MasterListWorkbook.Row("Fake Person One", "081200000001", hasBusiness: "Ya"),
+            MasterListWorkbook.Row("Fake Person Two", "081200000002", hasBusiness: "Tidak"),
+            MasterListWorkbook.Row("Fake Person Three", "081200000003", hasBusiness: null));
 
         var result = MasterListParser.Parse(xlsx);
 
@@ -59,8 +58,8 @@ public class MasterListParserTests
     [InlineData("Tidak ada")]
     public void Parse_PlaceholderBusinessName_ReturnsNull(object placeholder)
     {
-        using var xlsx = TestWorkbook.Build(
-            TestWorkbook.Row("Fake Person One", "081200000001", businessName: placeholder, businessField: placeholder));
+        using var xlsx = MasterListWorkbook.Build(
+            MasterListWorkbook.Row("Fake Person One", "081200000001", businessName: placeholder, businessField: placeholder));
 
         var row = Assert.Single(MasterListParser.Parse(xlsx).Rows);
 
@@ -71,8 +70,8 @@ public class MasterListParserTests
     [Fact]
     public void Parse_RealBusinessNameAndField_AreKept()
     {
-        using var xlsx = TestWorkbook.Build(
-            TestWorkbook.Row(
+        using var xlsx = MasterListWorkbook.Build(
+            MasterListWorkbook.Row(
                 "Fake Person One",
                 "081200000001",
                 businessName: "PT Fake Maju",
@@ -89,10 +88,10 @@ public class MasterListParserTests
     [Fact]
     public void Parse_InvalidPhone_AddsRowErrorAndKeepsOtherRows()
     {
-        using var xlsx = TestWorkbook.Build(
-            TestWorkbook.Row("Fake Person One", "081200000001"),
-            TestWorkbook.Row("Fake Person Two", "abc"),
-            TestWorkbook.Row("Fake Person Three", "081200000003"));
+        using var xlsx = MasterListWorkbook.Build(
+            MasterListWorkbook.Row("Fake Person One", "081200000001"),
+            MasterListWorkbook.Row("Fake Person Two", "abc"),
+            MasterListWorkbook.Row("Fake Person Three", "081200000003"));
 
         var result = MasterListParser.Parse(xlsx);
 
@@ -103,9 +102,9 @@ public class MasterListParserTests
     [Fact]
     public void Parse_DuplicatePhone_AddsErrorForSecondRow()
     {
-        using var xlsx = TestWorkbook.Build(
-            TestWorkbook.Row("Fake Person One", "081200000001"),
-            TestWorkbook.Row("Fake Person Two", "+62 812-0000-0001"));
+        using var xlsx = MasterListWorkbook.Build(
+            MasterListWorkbook.Row("Fake Person One", "081200000001"),
+            MasterListWorkbook.Row("Fake Person Two", "+62 812-0000-0001"));
 
         var result = MasterListParser.Parse(xlsx);
 
@@ -116,9 +115,9 @@ public class MasterListParserTests
     [Fact]
     public void Parse_MissingName_AddsRowError()
     {
-        using var xlsx = TestWorkbook.Build(
-            TestWorkbook.Row("Fake Person One", "081200000001"),
-            TestWorkbook.Row(null, "081200000002"));
+        using var xlsx = MasterListWorkbook.Build(
+            MasterListWorkbook.Row("Fake Person One", "081200000001"),
+            MasterListWorkbook.Row(null, "081200000002"));
 
         var result = MasterListParser.Parse(xlsx);
 
@@ -129,10 +128,10 @@ public class MasterListParserTests
     [Fact]
     public void Parse_EmptyRow_IsSkippedWithoutError()
     {
-        using var xlsx = TestWorkbook.Build(
-            TestWorkbook.Row("Fake Person One", "081200000001"),
-            TestWorkbook.Row(null, null),
-            TestWorkbook.Row("Fake Person Two", "081200000002"));
+        using var xlsx = MasterListWorkbook.Build(
+            MasterListWorkbook.Row("Fake Person One", "081200000001"),
+            MasterListWorkbook.Row(null, null),
+            MasterListWorkbook.Row("Fake Person Two", "081200000002"));
 
         var result = MasterListParser.Parse(xlsx);
 
@@ -143,10 +142,10 @@ public class MasterListParserTests
     [Fact]
     public void Parse_NoPhoneHeader_ThrowsMasterListFormatException()
     {
-        var headers = TestWorkbook.DefaultHeaders
-            .Select(header => header == TestWorkbook.PhoneHeader ? "Telepon" : header)
+        var headers = MasterListWorkbook.DefaultHeaders
+            .Select(header => header == MasterListWorkbook.PhoneHeader ? "Telepon" : header)
             .ToList();
-        using var xlsx = TestWorkbook.BuildWithHeaders(headers, TestWorkbook.Row("Fake Person One", "081200000001"));
+        using var xlsx = MasterListWorkbook.BuildWithHeaders(headers, MasterListWorkbook.Row("Fake Person One", "081200000001"));
 
         Assert.Throws<MasterListFormatException>(() => MasterListParser.Parse(xlsx));
     }

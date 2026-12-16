@@ -12,6 +12,9 @@ param adminEmail string
 @secure()
 param adminPassword string
 
+@secure()
+param resendApiKey string
+
 param registryUsername string = ''
 
 @secure()
@@ -28,6 +31,10 @@ var baseSecrets = [
   {
     name: 'admin-password'
     value: adminPassword
+  }
+  {
+    name: 'resend-api-key'
+    value: resendApiKey
   }
 ]
 var registrySecrets = useRegistry ? [
@@ -94,6 +101,10 @@ resource app 'Microsoft.App/containerApps@2024-03-01' = {
             {
               name: 'Admin__Password'
               secretRef: 'admin-password'
+            }
+            {
+              name: 'Resend__ApiKey'
+              secretRef: 'resend-api-key'
             }
           ]
           probes: isPlaceholder ? [] : [

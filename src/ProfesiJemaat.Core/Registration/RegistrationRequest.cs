@@ -6,7 +6,7 @@ namespace ProfesiJemaat.Core.Registration;
 public sealed record RegistrationRequest(
     [Required, StringLength(200)] string Name,
     [Required, StringLength(50)] string Phone,
-    [StringLength(200)] string? Email,
+    [Required, StringLength(200)] string Email,
     [StringLength(200)] string? Company,
     [Required] string BusinessField,
     [StringLength(200)] string? JobTitle,
@@ -28,7 +28,7 @@ public sealed record RegistrationRequest(
             yield return new ValidationResult("The business field is not in the list of categories.", [nameof(BusinessField)]);
         }
 
-        if (!string.IsNullOrWhiteSpace(Email) && !new EmailAddressAttribute().IsValid(Email.Trim()))
+        if (!new EmailAddressAttribute().IsValid(Email?.Trim()))
         {
             yield return new ValidationResult("The email address is not valid.", [nameof(Email)]);
         }

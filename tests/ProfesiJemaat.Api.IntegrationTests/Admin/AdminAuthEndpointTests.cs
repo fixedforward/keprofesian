@@ -23,6 +23,28 @@ public class AdminAuthEndpointTests : IntegrationTest
     }
 
     [Fact]
+    public async Task DevLogin_InDevelopment_LogsInAsConfiguredAdmin()
+    {
+        using var factory = new AppFactory("Development");
+        using var client = factory.CreateApiClient();
+
+        var response = await client.PostAsync("/api/admin/dev-login", null);
+
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        var me = await client.GetFromJsonAsync<JsonElement>("/api/admin/me");
+        Assert.Equal(AppFactory.AdminEmail, me.GetProperty("email").GetString());
+    }
+
+    [Fact]
+    public async Task DevLogin_OutsideDevelopment_Returns404()
+    {
+        var response = await Client.PostAsync("/api/admin/dev-login", null);
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await Client.GetAsync("/api/admin/me")).StatusCode);
+    }
+
+    [Fact]
     public async Task Login_WrongPassword_Returns401()
     {
         var response = await Client.PostAsJsonAsync(

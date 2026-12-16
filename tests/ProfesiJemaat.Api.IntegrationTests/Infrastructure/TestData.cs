@@ -38,6 +38,7 @@ public static class TestData
         Address = address,
         Hobby = hobby,
         Certification = certification,
+        Email = "fake@example.test",
         Status = status,
         ConsentAt = DateTime.UtcNow,
         CreatedAt = DateTime.UtcNow,

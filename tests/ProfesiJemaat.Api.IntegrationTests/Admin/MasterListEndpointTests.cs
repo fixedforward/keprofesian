@@ -4,7 +4,7 @@ using System.Text;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using ProfesiJemaat.Api.IntegrationTests.Infrastructure;
-using ProfesiJemaat.TestSupport;
+using ProfesiJemaat.Core.MasterList;
 
 namespace ProfesiJemaat.Api.IntegrationTests.Admin;
 
@@ -18,9 +18,9 @@ public class MasterListEndpointTests : IntegrationTest
     public async Task Upload_NewFile_AddsAllRows()
     {
         await Factory.LoginAsAdminAsync(Client);
-        using var xlsx = TestWorkbook.Build(
-            TestWorkbook.Row("Fake Person One", Phone1),
-            TestWorkbook.Row("Fake Person Two", Phone2));
+        using var xlsx = MasterListWorkbook.Build(
+            MasterListWorkbook.Row("Fake Person One", Phone1),
+            MasterListWorkbook.Row("Fake Person Two", Phone2));
 
         var response = await UploadAsync(xlsx);
 
@@ -43,12 +43,12 @@ public class MasterListEndpointTests : IntegrationTest
     public async Task Upload_SecondFile_AddsUpdatesAndDeactivates()
     {
         await Factory.LoginAsAdminAsync(Client);
-        using var fileA = TestWorkbook.Build(
-            TestWorkbook.Row("Fake Person One", Phone1),
-            TestWorkbook.Row("Fake Person Two", Phone2, address: "Old Street 1"));
-        using var fileB = TestWorkbook.Build(
-            TestWorkbook.Row("Fake Person Two", Phone2, address: "New Street 2"),
-            TestWorkbook.Row("Fake Person Three", Phone3));
+        using var fileA = MasterListWorkbook.Build(
+            MasterListWorkbook.Row("Fake Person One", Phone1),
+            MasterListWorkbook.Row("Fake Person Two", Phone2, address: "Old Street 1"));
+        using var fileB = MasterListWorkbook.Build(
+            MasterListWorkbook.Row("Fake Person Two", Phone2, address: "New Street 2"),
+            MasterListWorkbook.Row("Fake Person Three", Phone3));
         await UploadAsync(fileA);
 
         var response = await UploadAsync(fileB);
@@ -69,9 +69,9 @@ public class MasterListEndpointTests : IntegrationTest
     public async Task Upload_FileWithBadRow_ImportsGoodRowsAndListsError()
     {
         await Factory.LoginAsAdminAsync(Client);
-        using var xlsx = TestWorkbook.Build(
-            TestWorkbook.Row("Fake Person One", Phone1),
-            TestWorkbook.Row("Fake Person Two", "abc"));
+        using var xlsx = MasterListWorkbook.Build(
+            MasterListWorkbook.Row("Fake Person One", Phone1),
+            MasterListWorkbook.Row("Fake Person Two", "abc"));
 
         var response = await UploadAsync(xlsx);
 
@@ -105,8 +105,8 @@ public class MasterListEndpointTests : IntegrationTest
     public async Task Upload_NoValidRows_Returns400AndKeepsMembersActive()
     {
         await Factory.LoginAsAdminAsync(Client);
-        using var fileA = TestWorkbook.Build(TestWorkbook.Row("Fake Person One", Phone1));
-        using var onlyBadRows = TestWorkbook.Build(TestWorkbook.Row("Fake Person Two", "abc"));
+        using var fileA = MasterListWorkbook.Build(MasterListWorkbook.Row("Fake Person One", Phone1));
+        using var onlyBadRows = MasterListWorkbook.Build(MasterListWorkbook.Row("Fake Person Two", "abc"));
         await UploadAsync(fileA);
 
         var response = await UploadAsync(onlyBadRows);
@@ -122,13 +122,40 @@ public class MasterListEndpointTests : IntegrationTest
     [Fact]
     public async Task Upload_WithoutLogin_Returns401()
     {
-        using var xlsx = TestWorkbook.Build(TestWorkbook.Row("Fake Person One", Phone1));
+        using var xlsx = MasterListWorkbook.Build(MasterListWorkbook.Row("Fake Person One", Phone1));
 
         var response = await UploadAsync(xlsx);
 
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
         var members = await Factory.QueryAsync(db => db.MasterMembers.ToListAsync());
         Assert.Empty(members);
+    }
+
+    [Fact]
+    public async Task DownloadSample_AsAdmin_ReturnsXlsxThatImportsWithoutErrors()
+    {
+        await Factory.LoginAsAdminAsync(Client);
+
+        var response = await Client.GetAsync("/api/admin/master-list/sample");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            response.Content.Headers.ContentType?.MediaType);
+        Assert.Equal("master-list-sample.xlsx", response.Content.Headers.ContentDisposition?.FileNameStar);
+        using var xlsx = new MemoryStream(await response.Content.ReadAsByteArrayAsync());
+        var upload = await UploadAsync(xlsx);
+        var json = await upload.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal(10, json.GetProperty("added").GetInt32());
+        Assert.Equal(0, json.GetProperty("errors").GetArrayLength());
+    }
+
+    [Fact]
+    public async Task DownloadSample_WithoutLogin_Returns401()
+    {
+        var response = await Client.GetAsync("/api/admin/master-list/sample");
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
 
     private async Task<HttpResponseMessage> UploadAsync(Stream xlsx)

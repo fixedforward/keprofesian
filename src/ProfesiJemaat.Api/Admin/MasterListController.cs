@@ -10,6 +10,11 @@ namespace ProfesiJemaat.Api.Admin;
 public sealed class MasterListController(IMasterListService masterListService) : ControllerBase
 {
     private const int MaxFileBytes = 5 * 1024 * 1024;
+    private const string XlsxContentType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+
+    [HttpGet("sample")]
+    public FileStreamResult DownloadSample() =>
+        File(MasterListWorkbook.BuildSample(), XlsxContentType, "master-list-sample.xlsx");
 
     [HttpPost]
     [RequestSizeLimit(MaxFileBytes)]

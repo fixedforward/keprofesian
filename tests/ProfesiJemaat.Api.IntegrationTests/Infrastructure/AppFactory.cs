@@ -20,9 +20,11 @@ public sealed class AppFactory : WebApplicationFactory<Program>
     private static bool _containerStarted;
 
     private readonly string _connectionString;
+    private readonly string _environment;
 
-    public AppFactory()
+    public AppFactory(string environment = "Testing")
     {
+        _environment = environment;
         EnsureContainerStartedAsync().GetAwaiter().GetResult();
         var databaseName = $"test_{Guid.NewGuid():N}";
         _connectionString = new NpgsqlConnectionStringBuilder(Container.GetConnectionString())
@@ -59,7 +61,7 @@ public sealed class AppFactory : WebApplicationFactory<Program>
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
-        builder.UseEnvironment("Testing");
+        builder.UseEnvironment(_environment);
         builder.UseSetting("Admin:Email", AdminEmail);
         builder.UseSetting("Admin:Password", AdminPassword);
         builder.UseSetting("ConnectionStrings:Default", _connectionString);

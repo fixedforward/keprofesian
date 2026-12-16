@@ -16,7 +16,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\ProfesiJemaat.Api\ProfesiJemaat.Api.csproj" />
-    <ProjectReference Include="..\ProfesiJemaat.TestSupport\ProfesiJemaat.TestSupport.csproj" />
   </ItemGroup>
 
   <ItemGroup>

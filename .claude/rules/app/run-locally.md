@@ -22,8 +22,8 @@ docker compose up -d db
   ```
   Open http://localhost:5173. Vite sends `/api` calls on to port 5077.
 - **Option 3: all in Docker** (no .NET or Node needed): `docker compose up -d`.
-  - It builds the same image as production (React app + API) and runs it next to the database.
-  - Open http://localhost:8080 and log in at `/admin` with the dev admin from `docker-compose.yml`.
+  - It builds the same Dockerfile as production (React app + API) and runs it next to the database, but in `Development` and with `VITE_DEV_LOGIN=true`.
+  - Open http://localhost:8080/admin and click the dev login button, or log in with the dev admin from `appsettings.Development.json`.
   - `pull_policy: build` makes every `docker compose up` rebuild the image, so a code change needs no `--build`.
   - `docker compose up --watch` rebuilds and restarts `app` on every save in `src/` or `web/`. One rebuild takes a while; for fast feedback use Option 2.
 

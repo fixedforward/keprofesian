@@ -237,7 +237,9 @@ a:focus-visible {
   outline-offset: 2px;
 }
 
-button {
+button,
+.button-link {
+  display: inline-block;
   padding: 0.55rem 1.1rem;
   border: 1px solid var(--accent);
   border-radius: 8px;
@@ -254,6 +256,10 @@ button:disabled {
 .button-secondary {
   background: var(--surface);
   color: var(--accent);
+}
+
+.button-link {
+  text-decoration: none;
 }
 
 .button-danger {

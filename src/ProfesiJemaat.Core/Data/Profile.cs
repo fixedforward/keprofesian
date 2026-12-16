@@ -7,7 +7,7 @@ public sealed class Profile
     public MasterMember MasterMember { get; set; } = null!;
     public string Name { get; set; } = string.Empty;
     public string PhoneNormalized { get; set; } = string.Empty;
-    public string? Email { get; set; }
+    public string Email { get; set; } = string.Empty;
     public string? Company { get; set; }
     public string BusinessField { get; set; } = string.Empty;
     public string? JobTitle { get; set; }

@@ -16,14 +16,16 @@ services:
       retries: 10
 
   app:
-    build: .
+    build:
+      context: .
+      args:
+        VITE_DEV_LOGIN: "true"
     pull_policy: build
     ports:
       - "8080:8080"
     environment:
+      ASPNETCORE_ENVIRONMENT: Development
       ConnectionStrings__Default: "Host=db;Port=5432;Database=profesijemaat;Username=postgres;Password=dev-only-postgres-pw"
-      Admin__Email: admin@local.test
-      Admin__Password: Dev-Only-Admin-Pw-2026
     depends_on:
       db:
         condition: service_healthy

@@ -6,6 +6,5 @@
   <Folder Name="/tests/">
     <Project Path="tests/ProfesiJemaat.Api.IntegrationTests/ProfesiJemaat.Api.IntegrationTests.csproj" />
     <Project Path="tests/ProfesiJemaat.Core.Tests/ProfesiJemaat.Core.Tests.csproj" />
-    <Project Path="tests/ProfesiJemaat.TestSupport/ProfesiJemaat.TestSupport.csproj" />
   </Folder>
 </Solution>

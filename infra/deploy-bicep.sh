@@ -15,6 +15,7 @@ load_settings
 ask_if_empty DB_CONNECTION_STRING "Neon connection string (.NET format, with SSL Mode=Require)" secret
 ask_if_empty ADMIN_EMAIL "Admin email"
 ask_if_empty ADMIN_PASSWORD "Admin password" secret
+ask_if_empty RESEND_API_KEY "Resend API key (re_...)" secret
 if [[ -n "$GHCR_PULL_TOKEN" && -z "$GHCR_USERNAME" ]]; then
   fail "Set GHCR_USERNAME in infra/settings.sh to go with GHCR_PULL_TOKEN."
 fi
@@ -50,6 +51,7 @@ FQDN="$(az deployment group create \
     dbConnectionString="$DB_CONNECTION_STRING" \
     adminEmail="$ADMIN_EMAIL" \
     adminPassword="$ADMIN_PASSWORD" \
+    resendApiKey="$RESEND_API_KEY" \
     registryUsername="$REGISTRY_USERNAME" \
     registryPassword="$GHCR_PULL_TOKEN" \
     ${IMAGE:+"image=$IMAGE"} \

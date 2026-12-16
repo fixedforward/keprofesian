@@ -13,7 +13,7 @@ public class RegistrationsEndpointTests : IntegrationTest
     private static readonly RegistrationRequest ValidRequest = new(
         Name: TestData.MemberName,
         Phone: "081211112222",
-        Email: null,
+        Email: "yakob@example.test",
         Company: "PT Fake Maju",
         BusinessField: "Jasa Keuangan",
         JobTitle: "Konsultan",
@@ -41,7 +41,7 @@ public class RegistrationsEndpointTests : IntegrationTest
         Assert.Equal(TestData.MemberPhone, profile.PhoneNormalized);
         Assert.Equal("Jasa Keuangan", profile.BusinessField);
         Assert.Equal("PT Fake Maju", profile.Company);
-        Assert.Null(profile.Email);
+        Assert.Equal("yakob@example.test", profile.Email);
         var link = Assert.Single(profile.Links);
         Assert.Equal(("Website", "https://example.test"), (link.Label, link.Url));
     }
@@ -110,6 +110,20 @@ public class RegistrationsEndpointTests : IntegrationTest
         await SeedMasterMemberAsync();
 
         var response = await Client.PostAsJsonAsync("/api/registrations", ValidRequest with { Consent = false });
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        await AssertNoProfileSavedAsync();
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("  ")]
+    [InlineData("not-an-email")]
+    public async Task Register_MissingOrInvalidEmail_Returns400(string? email)
+    {
+        await SeedMasterMemberAsync();
+
+        var response = await Client.PostAsJsonAsync("/api/registrations", ValidRequest with { Email = email! });
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         await AssertNoProfileSavedAsync();

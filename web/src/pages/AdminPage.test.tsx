@@ -43,6 +43,37 @@ describe('AdminPage', () => {
     expect((uploadCall![1]!.body as FormData).get('file')).toBe(file)
   })
 
+  it('logs in as the dev admin with one click', async () => {
+    let loggedIn = false
+    stubFetch({
+      'GET /api/admin/me': () => (loggedIn ? json({ email: 'admin@local.test' }) : json({ status: 401 }, 401)),
+      'POST /api/admin/dev-login': () => {
+        loggedIn = true
+        return noContent()
+      },
+      'GET /api/admin/profiles': () => json(profiles),
+    })
+    const user = userEvent.setup()
+    render(<AdminPage />)
+
+    await user.click(await screen.findByRole('button', { name: 'Login sebagai admin dev' }))
+
+    expect(await screen.findByText('Masuk sebagai admin@local.test')).toBeInTheDocument()
+  })
+
+  it('links to the sample master list download', async () => {
+    stubFetch({
+      'GET /api/admin/me': () => json({ email: 'admin@test.local' }),
+      'GET /api/admin/profiles': () => json(profiles),
+    })
+
+    render(<AdminPage />)
+
+    const link = await screen.findByRole('link', { name: 'Download contoh (.xlsx)' })
+    expect(link).toHaveAttribute('href', '/api/admin/master-list/sample')
+    expect(link).toHaveAttribute('download')
+  })
+
   it('removes a profile after the admin confirms', async () => {
     let current = profiles
     const fetchMock = stubFetch({

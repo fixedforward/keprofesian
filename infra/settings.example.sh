@@ -14,6 +14,9 @@ DB_CONNECTION_STRING=""
 ADMIN_EMAIL=""
 ADMIN_PASSWORD=""
 
+# Resend: the API key (re_...) the app uses to send email.
+RESEND_API_KEY=""
+
 # ghcr.io, with your GitHub username and classic tokens.
 # Push token (write:packages): set it to build and push the image from this Mac.
 # Empty: Azure runs a placeholder image until GitHub Actions deploys.

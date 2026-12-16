@@ -11,7 +11,7 @@ export interface ProfileCard {
   jobTitle: string | null
   address: string | null
   phone: string
-  email: string | null
+  email: string
   hobby: string | null
   certification: string | null
   links: ProfileLink[]
@@ -20,7 +20,7 @@ export interface ProfileCard {
 export interface RegistrationRequest {
   name: string
   phone: string
-  email?: string
+  email: string
   company?: string
   businessField: string
   jobTitle?: string
@@ -101,6 +101,10 @@ export async function register(registration: RegistrationRequest): Promise<{ id:
 
 export async function adminLogin(email: string, password: string): Promise<void> {
   await request('/api/admin/login', sendJson('POST', { email, password }))
+}
+
+export async function adminDevLogin(): Promise<void> {
+  await request('/api/admin/dev-login', { method: 'POST' })
 }
 
 export async function adminLogout(): Promise<void> {
