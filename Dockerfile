@@ -13,7 +13,9 @@ ARG TARGETARCH
 WORKDIR /src
 COPY Directory.Build.props ./
 COPY src/ProfesiJemaat.Api/ProfesiJemaat.Api.csproj src/ProfesiJemaat.Api/
+COPY src/ProfesiJemaat.Common/ProfesiJemaat.Common.csproj src/ProfesiJemaat.Common/
 COPY src/ProfesiJemaat.Core/ProfesiJemaat.Core.csproj src/ProfesiJemaat.Core/
+COPY src/ProfesiJemaat.Services/ProfesiJemaat.Services.csproj src/ProfesiJemaat.Services/
 RUN dotnet restore src/ProfesiJemaat.Api/ProfesiJemaat.Api.csproj -a $TARGETARCH
 COPY src/ src/
 COPY --from=web /src/src/ProfesiJemaat.Api/wwwroot src/ProfesiJemaat.Api/wwwroot

@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using ProfesiJemaat.Core.Admin;
+using ProfesiJemaat.Services.Admin;
 
 namespace ProfesiJemaat.Api.Admin;
 

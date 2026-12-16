@@ -10,13 +10,15 @@ A public list where church members can look up each other's work.
 
 ## Stack
 
-- `src/ProfesiJemaat.Api`: ASP.NET Core (.NET 10) host: controllers, admin login, error filter, `Program.cs`. References Core.
-- `src/ProfesiJemaat.Core`: everything without HTTP.
-  - Services per feature with an interface (`Registration/`, `Profiles/`, `Admin/`, `MasterList/`), plus the request and response types they use.
-  - EF Core + PostgreSQL (Npgsql) in `Data/` with the migrations, and the ClosedXML master list parser.
+- `src/ProfesiJemaat.Api`: ASP.NET Core (.NET 10) host: controllers, admin login, error filter, `Program.cs`. References Services and Core.
+- `src/ProfesiJemaat.Common`: small helpers with no app logic and no packages (`TrimToNull`, `PhoneNumberNormalizer`, `NameMatcher`) and the errors in `Errors/`.
   - A service reports an error by throwing `ServiceException`. The Api's `ServiceExceptionFilter` turns it into an HTTP status.
+- `src/ProfesiJemaat.Services`: the services per feature with an interface (`Registration/`, `Profiles/`, `Admin/`, `MasterList/`), plus the request and response types they use, and the ClosedXML master list parser and `MasterListWorkbook` (writes the sample xlsx). `AddServices()` registers them. References Core and Common.
+- `src/ProfesiJemaat.Core`: the data, without services or HTTP.
+  - EF Core + PostgreSQL (Npgsql) in `Data/` with the migrations.
+  - The master list row types in `MasterList/`.
 - `web/`: React + Vite + TypeScript.
-- `tests/`: xUnit unit tests (`ProfesiJemaat.Core.Tests`) and integration tests (`ProfesiJemaat.Api.IntegrationTests`, a real Postgres in Docker via Testcontainers).
+- `tests/`: xUnit unit tests (`ProfesiJemaat.Common.Tests`, `ProfesiJemaat.Services.Tests`) and integration tests (`ProfesiJemaat.Api.IntegrationTests`, a real Postgres in Docker via Testcontainers).
 
 ## Rules
 

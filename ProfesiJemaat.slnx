@@ -1,10 +1,13 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/ProfesiJemaat.Api/ProfesiJemaat.Api.csproj" />
+    <Project Path="src/ProfesiJemaat.Common/ProfesiJemaat.Common.csproj" />
     <Project Path="src/ProfesiJemaat.Core/ProfesiJemaat.Core.csproj" />
+    <Project Path="src/ProfesiJemaat.Services/ProfesiJemaat.Services.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/ProfesiJemaat.Api.IntegrationTests/ProfesiJemaat.Api.IntegrationTests.csproj" />
-    <Project Path="tests/ProfesiJemaat.Core.Tests/ProfesiJemaat.Core.Tests.csproj" />
+    <Project Path="tests/ProfesiJemaat.Common.Tests/ProfesiJemaat.Common.Tests.csproj" />
+    <Project Path="tests/ProfesiJemaat.Services.Tests/ProfesiJemaat.Services.Tests.csproj" />
   </Folder>
 </Solution>

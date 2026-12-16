@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using ProfesiJemaat.Core.MasterList;
+using ProfesiJemaat.Services.MasterList;
 
 namespace ProfesiJemaat.Api.Admin;
 

@@ -13,6 +13,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\ProfesiJemaat.Core\ProfesiJemaat.Core.csproj" />
+    <ProjectReference Include="..\ProfesiJemaat.Services\ProfesiJemaat.Services.csproj" />
   </ItemGroup>
 
 </Project>

@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.AspNetCore.Mvc.Infrastructure;
-using ProfesiJemaat.Core.Common;
+using ProfesiJemaat.Common.Errors;
 
 namespace ProfesiJemaat.Api.Common;
 

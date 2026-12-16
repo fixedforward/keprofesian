@@ -1,5 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
-using ProfesiJemaat.Core.Registration;
+using ProfesiJemaat.Services.Registration;
 
 namespace ProfesiJemaat.Api.Registration;
 

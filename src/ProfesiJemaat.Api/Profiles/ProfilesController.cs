@@ -1,5 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
-using ProfesiJemaat.Core.Profiles;
+using ProfesiJemaat.Services.Profiles;
 
 namespace ProfesiJemaat.Api.Profiles;
 

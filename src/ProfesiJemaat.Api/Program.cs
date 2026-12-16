@@ -4,8 +4,8 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using ProfesiJemaat.Api.Admin;
 using ProfesiJemaat.Api.Common;
-using ProfesiJemaat.Core;
 using ProfesiJemaat.Core.Data;
+using ProfesiJemaat.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -28,7 +28,7 @@ builder.Services.Configure<ForwardedHeadersOptions>(options =>
     options.KnownIPNetworks.Clear();
     options.KnownProxies.Clear();
 });
-builder.Services.AddCoreServices();
+builder.Services.AddServices();
 builder.Services.AddAdminAuthentication();
 
 var app = builder.Build();

@@ -4,7 +4,7 @@ using System.Text;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using ProfesiJemaat.Api.IntegrationTests.Infrastructure;
-using ProfesiJemaat.Core.MasterList;
+using ProfesiJemaat.Services.MasterList;
 
 namespace ProfesiJemaat.Api.IntegrationTests.Admin;
 

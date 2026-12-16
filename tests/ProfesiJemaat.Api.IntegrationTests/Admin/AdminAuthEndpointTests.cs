@@ -2,8 +2,8 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
-using ProfesiJemaat.Core.Admin;
 using ProfesiJemaat.Api.IntegrationTests.Infrastructure;
+using ProfesiJemaat.Services.Admin;
 
 namespace ProfesiJemaat.Api.IntegrationTests.Admin;
 
